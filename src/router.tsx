@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from '@/components/Layout'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { LandingPage } from '@/pages/LandingPage'
+import { SplashPage } from '@/pages/SplashPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { AuthCallbackPage } from '@/pages/AuthCallbackPage'
 import { HomePage } from '@/pages/HomePage'
@@ -75,7 +75,7 @@ function RouteErrorFallback() {
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <LandingPage />,
+    element: <SplashPage />,
     errorElement: <RouteErrorFallback />,
   },
   {
