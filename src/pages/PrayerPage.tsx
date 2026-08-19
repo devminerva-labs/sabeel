@@ -4,6 +4,9 @@ import { usePrayerLog } from '@/hooks/usePrayerLog'
 import { useVoluntaryPrayers } from '@/hooks/useVoluntaryPrayers'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { useAuth } from '@/hooks/useAuth'
+import { useSalahStats } from '@/hooks/useSalahStats'
+import { useNextPrayer } from '@/hooks/useNextPrayer'
+import type { PrayerName } from '@/types'
 import {
   getPrayerTimes,
   formatPrayerTime,
@@ -14,6 +17,10 @@ import {
   type CalculationMethodKey,
 } from '@/lib/prayer-times'
 import { FARD_PRAYERS, RAWATIB_PRAYERS, STANDALONE_PRAYERS, ALL_VOLUNTARY_PRAYERS } from '@/content/prayer-data'
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
 
 // Common city coordinates
 const COMMON_CITIES = [
@@ -31,9 +38,12 @@ const COMMON_CITIES = [
 
 export function PrayerPage() {
   const { user } = useAuth()
-  const { getStatus, togglePrayer, prayedCount, date } = usePrayerLog(user?.id)
+  const { getStatus, togglePrayer, prayedCount, date, records: prayerRecords } = usePrayerLog(user?.id)
   const { isCompleted, toggle, completedCount } = useVoluntaryPrayers()
   const { status: geoStatus, error: geoError, requestLocation, clearLocation, hasCoords } = useGeolocation()
+  const { streak, onTimeRate, setKhushuRating } = useSalahStats()
+  const next = useNextPrayer()
+  const [khushuDismissed, setKhushuDismissed] = useState<Set<PrayerName>>(new Set())
 
   const [method, setMethod] = useState<CalculationMethodKey>(getSavedCalculationMethod)
   // Bump to force recompute after geolocation changes
@@ -113,6 +123,10 @@ export function PrayerPage() {
     day: 'numeric',
   })
 
+  const pendingKhushuPrayer = prayerRecords
+    .filter((r) => r.status === 'prayed' && r.prayedAt && r.khushuRating == null && !khushuDismissed.has(r.prayer))
+    .sort((a, b) => (b.prayedAt! > a.prayedAt! ? 1 : -1))[0]
+
   const locationLabel =
     geoStatus === 'requesting'
       ? 'Detecting your location...'
@@ -129,113 +143,24 @@ export function PrayerPage() {
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
       </div>
 
-      {/* Location & method settings */}
-      <div className="rounded-lg border border-border p-3 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">{locationLabel}</span>
-          <div className="flex items-center gap-2">
-            {(geoStatus === 'denied' || geoStatus === 'idle' || geoStatus === 'unavailable') && (
-              <>
-                <button
-                  onClick={requestLocation}
-                  className="text-xs text-primary font-medium hover:underline"
-                >
-                  {geoStatus === 'denied' ? 'Retry' : 'Detect'}
-                </button>
-                <span className="text-xs text-muted-foreground">|</span>
-                <button
-                  onClick={() => setShowManualInput(!showManualInput)}
-                  className="text-xs text-primary font-medium hover:underline"
-                >
-                  Manual
-                </button>
-              </>
-            )}
-            {hasCoords && (
-              <button
-                onClick={handleClearLocation}
-                className="text-xs text-muted-foreground hover:text-foreground"
-              >
-                Reset
-              </button>
-            )}
-          </div>
+      {/* Streak + on-time — grace-based, non-punitive; see plans/sabeel-four-pillar-redesign.md */}
+      <div className="flex gap-3">
+        <div className="flex-1 rounded-xl border border-border bg-background-raised p-3 text-center">
+          <p className="text-xl font-extrabold tabular-nums" style={{ color: 'var(--color-pillar-salah)' }}>
+            {streak}
+          </p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide mt-1">Day streak</p>
         </div>
-        
-        {/* Manual location input */}
-        {showManualInput && (
-          <form onSubmit={handleManualLocationSubmit} className="space-y-2 pt-2 border-t border-border">
-            <p className="text-xs font-medium text-foreground">Enter coordinates or select a city:</p>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                step="any"
-                placeholder="Latitude"
-                value={manualLat}
-                onChange={(e) => setManualLat(e.target.value)}
-                className="flex-1 text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-              <input
-                type="number"
-                step="any"
-                placeholder="Longitude"
-                value={manualLng}
-                onChange={(e) => setManualLng(e.target.value)}
-                className="flex-1 text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-              <button
-                type="submit"
-                className="px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded-md hover:opacity-90"
-              >
-                Set
-              </button>
-            </div>
-            {manualError && <p className="text-xs text-red-500">{manualError}</p>}
-            <div className="flex flex-wrap gap-1 pt-1">
-              {COMMON_CITIES.map((city) => (
-                <button
-                  key={city.name}
-                  type="button"
-                  onClick={() => handleCitySelect(city.lat, city.lng)}
-                  className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/70 transition-colors"
-                >
-                  {city.name}
-                </button>
-              ))}
-            </div>
-          </form>
-        )}
-        
-        <div>
-          <label htmlFor="calc-method" className="text-xs text-muted-foreground block mb-1">
-            Calculation method
-          </label>
-          <select
-            id="calc-method"
-            value={method}
-            onChange={handleMethodChange}
-            className="w-full text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {Object.entries(CALCULATION_METHODS).map(([key, { label }]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
+        <div className="flex-1 rounded-xl border border-border bg-background-raised p-3 text-center">
+          <p className="text-xl font-extrabold tabular-nums" style={{ color: 'var(--color-pillar-salah)' }}>
+            {Math.round(onTimeRate * 100)}%
+          </p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide mt-1">On time / week</p>
         </div>
       </div>
 
-      {/* Summary */}
-      <div className="rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium text-primary">
-        {prayedCount}/5 prayers prayed · {completedCount}/{ALL_VOLUNTARY_PRAYERS.length} Sunnah completed
-      </div>
-
-      {/* Fard Prayers */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Fard Prayers</h2>
-        <p className="text-xs text-muted-foreground">
-          Tap to cycle: unmarked → prayed → missed → unmarked
-        </p>
+      {/* Fard Prayers — no heading/instructions clutter, matches the reference layout */}
+      <div className="space-y-3">
         {FARD_PRAYERS.map((prayer) => (
           <PrayerCard
             key={prayer.name}
@@ -243,9 +168,43 @@ export function PrayerPage() {
             time={formatPrayerTime(times[prayer.name])}
             status={getStatus(prayer.name)}
             onToggle={() => togglePrayer(prayer.name)}
+            isNext={!getStatus(prayer.name) && next.name === prayer.name}
           />
         ))}
-      </section>
+      </div>
+
+      {/* Khushu rating — optional, private, never shown as a trend or average */}
+      {pendingKhushuPrayer && (
+        <div className="rounded-xl border border-border bg-background-raised p-3 space-y-2">
+          <p className="text-sm font-semibold text-foreground">
+            How was your focus in {capitalize(pendingKhushuPrayer.prayer)}?
+          </p>
+          <div className="flex items-center gap-2">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                onClick={async () => {
+                  await setKhushuRating(pendingKhushuPrayer.date, pendingKhushuPrayer.prayer, n)
+                }}
+                className="h-8 w-8 rounded-full border border-border text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              onClick={() => setKhushuDismissed((prev) => new Set(prev).add(pendingKhushuPrayer.prayer))}
+              className="ml-auto text-xs text-muted-foreground hover:text-foreground"
+            >
+              Skip
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Summary */}
+      <div className="rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium text-primary">
+        {prayedCount}/5 prayers prayed · {completedCount}/{ALL_VOLUNTARY_PRAYERS.length} Sunnah completed
+      </div>
 
       {/* Sunnah Rawatib */}
       <section className="space-y-3">
@@ -295,6 +254,120 @@ export function PrayerPage() {
           ))}
         </div>
       </section>
+
+      {/* Location & method settings — moved out of the primary flow so the tracker stays uncluttered */}
+      <details className="rounded-xl border border-border bg-background-raised p-4">
+        <summary className="text-sm font-semibold text-foreground cursor-pointer">
+          Location & calculation method
+        </summary>
+        <div className="mt-3 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">{locationLabel}</span>
+            <div className="flex items-center gap-2">
+              {(geoStatus === 'denied' || geoStatus === 'idle' || geoStatus === 'unavailable') && (
+                <>
+                  <button
+                    onClick={requestLocation}
+                    className="text-xs text-primary font-medium hover:underline"
+                  >
+                    {geoStatus === 'denied' ? 'Retry' : 'Detect'}
+                  </button>
+                  <span className="text-xs text-muted-foreground">|</span>
+                  <button
+                    onClick={() => setShowManualInput(!showManualInput)}
+                    className="text-xs text-primary font-medium hover:underline"
+                  >
+                    Manual
+                  </button>
+                </>
+              )}
+              {hasCoords && (
+                <button
+                  onClick={handleClearLocation}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Manual location input */}
+          {showManualInput && (
+            <form onSubmit={handleManualLocationSubmit} className="space-y-2 pt-2 border-t border-border">
+              <p className="text-xs font-medium text-foreground">Enter coordinates or select a city:</p>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  step="any"
+                  placeholder="Latitude"
+                  value={manualLat}
+                  onChange={(e) => setManualLat(e.target.value)}
+                  className="flex-1 text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                <input
+                  type="number"
+                  step="any"
+                  placeholder="Longitude"
+                  value={manualLng}
+                  onChange={(e) => setManualLng(e.target.value)}
+                  className="flex-1 text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded-md hover:opacity-90"
+                >
+                  Set
+                </button>
+              </div>
+              {manualError && <p className="text-xs text-red-500">{manualError}</p>}
+              <div className="flex flex-wrap gap-1 pt-1">
+                {COMMON_CITIES.map((city) => (
+                  <button
+                    key={city.name}
+                    type="button"
+                    onClick={() => handleCitySelect(city.lat, city.lng)}
+                    className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/70 transition-colors"
+                  >
+                    {city.name}
+                  </button>
+                ))}
+              </div>
+            </form>
+          )}
+
+          <div>
+            <label htmlFor="calc-method" className="text-xs text-muted-foreground block mb-1">
+              Calculation method
+            </label>
+            <select
+              id="calc-method"
+              value={method}
+              onChange={handleMethodChange}
+              className="w-full text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {Object.entries(CALCULATION_METHODS).map(([key, { label }]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <details className="rounded-xl border border-border bg-background-raised p-4">
+        <summary className="text-sm font-semibold text-foreground cursor-pointer">
+          Planning your day around Salah
+        </summary>
+        <p className="text-xs text-muted-foreground leading-relaxed mt-3">
+          Rather than fitting salah into your schedule, build your schedule
+          around it — the five prayers already divide the day into natural
+          blocks of focused work between them. Know tomorrow's Fajr and
+          Maghrib times tonight, and treat each prayer as a hard stop, not an
+          interruption to negotiate around.
+        </p>
+      </details>
     </div>
   )
 }

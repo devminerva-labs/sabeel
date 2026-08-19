@@ -11,6 +11,7 @@ import { useSurahProgress } from '@/hooks/useSurahProgress'
 import { useLastReadingBookmark } from '@/hooks/useLastReadingBookmark'
 import { useRamadanContext } from '@/hooks/useRamadanContext'
 import { useAuth } from '@/hooks/useAuth'
+import { useRecitationStreak } from '@/hooks/useRecitationStreak'
 import { calculateCatchUp } from '@/lib/catch-up'
 import { juzId, surahId, type JuzId } from '@/types'
 import { JUZ_DATA } from '@/content/juz-data'
@@ -77,6 +78,7 @@ export function QuranPage() {
   const safeYear = (ramadanYear ?? 2026) as import('@/types').RamadanYear
   const progress = useQuranProgress(safeYear, user?.id)
   const surahProg = useSurahProgress(safeYear, user?.id)
+  const { markEngagedToday } = useRecitationStreak(user?.id)
 
   // Open Juz mode
   const openJuz = (juz: number, targetSurah?: number) => {
@@ -110,6 +112,11 @@ export function QuranPage() {
 
   // Auto-tracking callbacks for the reader (only for Juz mode)
   const handleStartReading = useCallback(() => {
+    // Year-round recitation streak — fires on the same reader-engagement
+    // event regardless of Ramadan, so it's a genuinely separate signal from
+    // the Ramadan-scoped juz/surah completion grid below.
+    markEngagedToday().catch(() => {})
+
     if (!ramadanYear || currentJuzNumber === null) return
     const id = juzId(currentJuzNumber)
     const current = progress.getStatus(id)
@@ -118,7 +125,7 @@ export function QuranPage() {
       setAutoTrackMsg(`Juz ${currentJuzNumber} marked as in progress`)
       setTimeout(() => setAutoTrackMsg(null), 3000)
     }
-  }, [ramadanYear, progress, currentJuzNumber])
+  }, [ramadanYear, progress, currentJuzNumber, markEngagedToday])
 
   const handleFinishReading = useCallback(() => {
     if (!ramadanYear || currentJuzNumber === null) return
@@ -253,7 +260,7 @@ export function QuranPage() {
         <ViewToggle view={view} onChange={setView} />
         {view === 'juz' ? (
           <>
-            <p className="text-sm text-muted-foreground text-center">Ramadan has not started yet. Tap a Juz to read.</p>
+            <p className="text-sm text-muted-foreground text-center">Your year-round juz tracker — tap to mark progress, hold to read.</p>
             <JuzGridReadOnly onSelect={openJuz} />
           </>
         ) : (

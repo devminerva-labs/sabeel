@@ -1,42 +1,51 @@
 import type { PrayerStatus } from '@/types'
 import type { PrayerInfo } from '@/content/prayer-data'
+import { PRAYER_ICONS } from '@/components/PrayerIcons'
 
 interface PrayerCardProps {
   prayer: PrayerInfo
   time: string
   status: PrayerStatus | null
   onToggle: () => void
+  isNext?: boolean
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  prayed: 'bg-green-500/15 border-green-500/30 text-green-700 dark:text-green-400',
-  missed: 'bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400',
-  default: 'bg-background border-border text-foreground',
+function StatusPill({ status, isNext }: { status: PrayerStatus | null; isNext: boolean }) {
+  if (status === 'prayed') {
+    return <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-green-500/15 text-green-700 dark:text-green-400">Prayed</span>
+  }
+  if (status === 'missed') {
+    return <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-red-500/15 text-red-700 dark:text-red-400">Missed</span>
+  }
+  if (isNext) {
+    return <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-status-in-progress/25 text-amber-800 dark:text-amber-300">Soon</span>
+  }
+  return <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">—</span>
 }
 
-const STATUS_ICONS: Record<string, string> = {
-  prayed: '✓',
-  missed: '✗',
-  default: '○',
-}
-
-export function PrayerCard({ prayer, time, status, onToggle }: PrayerCardProps) {
-  const style = status ? STATUS_STYLES[status] : STATUS_STYLES.default
-  const icon = status ? STATUS_ICONS[status] : STATUS_ICONS.default
+export function PrayerCard({ prayer, time, status, onToggle, isNext = false }: PrayerCardProps) {
+  const Icon = PRAYER_ICONS[prayer.name]
 
   return (
     <button
       onClick={onToggle}
-      className={`w-full rounded-xl border p-4 flex items-center justify-between transition-colors active:scale-[0.98] ${style}`}
+      className={`w-full rounded-xl border p-3 flex items-center gap-3 transition-colors active:scale-[0.98] ${
+        isNext ? 'border-primary bg-primary/5' : 'border-border bg-background-raised'
+      }`}
     >
-      <div className="flex items-center gap-3">
-        <span className="text-2xl font-bold w-8 text-center">{icon}</span>
-        <div className="text-left">
-          <p className="font-semibold">{prayer.english}</p>
-          <p className="text-sm opacity-70 font-arabic">{prayer.arabic}</p>
-        </div>
+      <div
+        className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+          isNext ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary'
+        }`}
+      >
+        <Icon className="h-[18px] w-[18px]" />
       </div>
-      <span className="text-sm font-medium opacity-70">{time}</span>
+      <div className="text-left flex-1 min-w-0">
+        <p className="font-semibold text-foreground">{prayer.english}</p>
+        <p className="text-xs opacity-70 font-arabic">{prayer.arabic}</p>
+      </div>
+      <span className="text-sm text-muted-foreground tabular-nums">{time}</span>
+      <StatusPill status={status} isNext={isNext} />
     </button>
   )
 }

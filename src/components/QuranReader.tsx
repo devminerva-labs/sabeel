@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useQuranReader, type UseQuranReaderOptions } from '@/hooks/useQuranReader'
 import { AyahDetailSheet } from '@/components/AyahDetailSheet'
 import { db } from '@/lib/db'
@@ -294,6 +295,7 @@ function saveFontSize(size: FontSize) {
 }
 
 export function QuranReader(props: QuranReaderProps) {
+  const navigate = useNavigate()
   // Determine mode and extract relevant props
   const isJuzMode = props.mode === 'juz'
   const juzNumber = isJuzMode ? props.juzNumber : 0
@@ -636,6 +638,13 @@ export function QuranReader(props: QuranReaderProps) {
                           Play Surah
                         </>
                       )}
+                    </button>
+                    <button
+                      onClick={() => navigate(`/app/quran/tafsir/${group.surah}`)}
+                      aria-label={`Read tafsir for ${group.name.english}`}
+                      className="mt-2 ml-2 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border text-muted-foreground hover:bg-muted transition-colors relative z-10"
+                    >
+                      Read Tafsir
                     </button>
                   </div>
                 )}

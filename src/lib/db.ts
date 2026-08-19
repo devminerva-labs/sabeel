@@ -27,6 +27,8 @@ export interface PrayerLogRecord {
   prayer: PrayerName
   status: PrayerStatus
   prayedAt?: string
+  /** Optional 1-5 self-rating, never shown as a trend/average — see Salah pillar plan */
+  khushuRating?: number
   updatedAt: string
   syncedAt?: string
 }
@@ -59,6 +61,7 @@ export interface TafsirCacheRecord {
   transliteration: string
   tafsir: string
   fetchedAt: string
+  schemaVersion?: number // bump when the tafsir source/edition changes to force re-fetch
 }
 
 export interface SurahProgressRecord {
@@ -77,6 +80,50 @@ export interface ReadingBookmarkRecord {
   updatedAt: string
 }
 
+export interface QuranNoteRecord {
+  id?: number
+  surahId: number
+  ayahNumber: number
+  text: string
+  createdAt: string
+  updatedAt: string
+  syncedAt?: string
+}
+
+export interface RecitationSessionRecord {
+  id?: number
+  date: string // YYYY-MM-DD, year-round (not Ramadan-scoped)
+  engaged: boolean
+  syncedAt?: string
+}
+
+export interface ZakatPayment {
+  amount: number
+  date: string // YYYY-MM-DD
+  note?: string
+}
+
+export interface ZakatObligationRecord {
+  id?: number
+  haulStartDate: string // YYYY-MM-DD — the anchor date; obligation total never recomputes from this
+  nisabStandard: 'gold' | 'silver'
+  nisabThreshold: number // manually entered — no live price feed in v1
+  currency: string // ISO 4217, e.g. "USD"
+  // v1 asset values are entered directly in `currency` — there's no live
+  // gold/silver price feed yet to convert grams, see Phase 3 of the plan.
+  assets: {
+    cash: number
+    goldSilverValue: number
+    businessInventory: number
+  }
+  obligationTotal: number
+  payments: ZakatPayment[]
+  status: 'open' | 'finalized'
+  createdAt: string
+  updatedAt: string
+  syncedAt?: string // local-only for now — never auto-synced (financial data)
+}
+
 class SabeelDB extends Dexie {
   quranProgress!: Table<QuranProgressRecord>
   surahProgress!: Table<SurahProgressRecord>
@@ -87,6 +134,9 @@ class SabeelDB extends Dexie {
   surahCache!: Table<SurahCacheRecord>
   tafsirCache!: Table<TafsirCacheRecord>
   readingBookmarks!: Table<ReadingBookmarkRecord>
+  quranNotes!: Table<QuranNoteRecord>
+  recitationSessions!: Table<RecitationSessionRecord>
+  zakatObligations!: Table<ZakatObligationRecord>
 
   constructor() {
     super('SabeelDB')
@@ -138,6 +188,39 @@ class SabeelDB extends Dexie {
       surahCache: 'surahNumber',
       tafsirCache: 'surahAyah',
       readingBookmarks: 'juzNumber',
+    })
+    // v8 — additive only, per the four-pillar redesign plan. Adds notes,
+    // year-round recitation streak, and the local-only Zakat table.
+    this.version(8).stores({
+      quranProgress: '++id, ramadanYear, [juzId+ramadanYear], syncedAt',
+      surahProgress: '++id, ramadanYear, [surahId+ramadanYear], syncedAt',
+      adhkarSessions: '++id, [sessionDate+category], syncedAt',
+      prayerLogs: '++id, [date+prayer], syncedAt',
+      voluntaryPrayers: '++id, [date+type], syncedAt',
+      quranCache: 'juzNumber',
+      surahCache: 'surahNumber',
+      tafsirCache: 'surahAyah',
+      readingBookmarks: 'juzNumber',
+      quranNotes: '++id, [surahId+ayahNumber], surahId, syncedAt',
+      recitationSessions: '++id, date, syncedAt',
+      zakatObligations: '++id, status, syncedAt',
+    })
+    // v9 — additive: prayerLogs previously only had a [date+prayer] compound
+    // index, but the Salah streak/on-time stats need to range-query by date
+    // alone (see useSalahStats.ts). Adding the plain `date` index.
+    this.version(9).stores({
+      quranProgress: '++id, ramadanYear, [juzId+ramadanYear], syncedAt',
+      surahProgress: '++id, ramadanYear, [surahId+ramadanYear], syncedAt',
+      adhkarSessions: '++id, [sessionDate+category], syncedAt',
+      prayerLogs: '++id, date, [date+prayer], syncedAt',
+      voluntaryPrayers: '++id, [date+type], syncedAt',
+      quranCache: 'juzNumber',
+      surahCache: 'surahNumber',
+      tafsirCache: 'surahAyah',
+      readingBookmarks: 'juzNumber',
+      quranNotes: '++id, [surahId+ayahNumber], surahId, syncedAt',
+      recitationSessions: '++id, date, syncedAt',
+      zakatObligations: '++id, status, syncedAt',
     })
   }
 }

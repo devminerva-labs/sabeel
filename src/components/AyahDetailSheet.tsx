@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArabicText } from '@/components/ArabicText'
 import { getAyahDetail, type AyahDetail } from '@/lib/api/tafsir.api'
+import { useQuranNotes } from '@/hooks/useQuranNotes'
+import { useAuth } from '@/hooks/useAuth'
+
+// NOTE: audio source is still Alafasy (verses.quran.com), the pre-existing
+// working reciter. Swapping to Al-Shuraim needs the exact mp3quran.net
+// reciter ID confirmed first — see "Dependencies" in
+// plans/sabeel-four-pillar-redesign.md Phase 1. Label reflects reality.
+const RECITER_NAME = 'Mishary Al-Afasy'
 
 interface Ayah {
   surah: number
@@ -26,6 +34,7 @@ function useAyahAudio(surah: number | null, ayah: number | null) {
   const listenerAcRef = useRef<AbortController | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progress, setProgress] = useState(0)
 
   // Stop and reset audio whenever the ayah changes; abort listeners so they don't accumulate
   useEffect(() => {
@@ -39,6 +48,7 @@ function useAyahAudio(surah: number | null, ayah: number | null) {
     audioRef.current = null
     setIsPlaying(false)
     setIsLoading(false)
+    setProgress(0)
   }, [surah, ayah])
 
   function toggle() {
@@ -52,10 +62,13 @@ function useAyahAudio(surah: number | null, ayah: number | null) {
       listenerAcRef.current = ac
       const opts = { signal: ac.signal }
       audio.addEventListener('canplay', () => setIsLoading(false), opts)
-      audio.addEventListener('ended', () => setIsPlaying(false), opts)
+      audio.addEventListener('ended', () => { setIsPlaying(false); setProgress(0) }, opts)
       audio.addEventListener('pause', () => setIsPlaying(false), opts)
       audio.addEventListener('play', () => setIsPlaying(true), opts)
       audio.addEventListener('error', () => { setIsLoading(false); setIsPlaying(false) }, opts)
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration > 0) setProgress(audio.currentTime / audio.duration)
+      }, opts)
     }
 
     const audio = audioRef.current
@@ -78,17 +91,20 @@ function useAyahAudio(surah: number | null, ayah: number | null) {
     }
   }, [])
 
-  return { isPlaying, isLoading, toggle }
+  return { isPlaying, isLoading, progress, toggle }
 }
 
 export function AyahDetailSheet({ ayah, surahName, onClose }: AyahDetailSheetProps) {
   const [detail, setDetail] = useState<AyahDetail | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
-  const { isPlaying, isLoading: audioLoading, toggle } = useAyahAudio(
+  const { isPlaying, isLoading: audioLoading, progress: audioProgress, toggle } = useAyahAudio(
     ayah?.surah ?? null,
     ayah?.ayah ?? null,
   )
+  const { user } = useAuth()
+  const { notes, addNote, deleteNote } = useQuranNotes(ayah?.surah ?? -1, ayah?.ayah ?? -1, user?.id)
+  const [draftNote, setDraftNote] = useState('')
 
   useEffect(() => {
     if (!ayah) {
@@ -130,30 +146,13 @@ export function AyahDetailSheet({ ayah, surahName, onClose }: AyahDetailSheetPro
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-border shrink-0">
-          <div className="flex items-center gap-3">
-            {/* Audio play/pause button */}
-            <button
-              onClick={toggle}
-              aria-label={isPlaying ? 'Pause recitation' : 'Play recitation'}
-              className="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors disabled:opacity-40"
-              disabled={audioLoading}
-            >
-              {audioLoading ? (
-                <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin block" />
-              ) : isPlaying ? (
-                <PauseIcon />
-              ) : (
-                <PlayIcon />
-              )}
-            </button>
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                {surahName ?? `Surah ${ayah.surah}`}
-              </p>
-              <p className="text-sm font-semibold text-foreground">
-                Ayah {ayah.ayah}
-              </p>
-            </div>
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wide">
+              {surahName ?? `Surah ${ayah.surah}`}
+            </p>
+            <p className="text-sm font-semibold text-foreground">
+              Ayah {ayah.ayah}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -170,6 +169,33 @@ export function AyahDetailSheet({ ayah, surahName, onClose }: AyahDetailSheetPro
           <ArabicText as="p" className="text-3xl leading-[2.8] text-right text-foreground">
             {ayah.arabic} ﴿{ayah.ayah}﴾
           </ArabicText>
+
+          {/* Reciter bar — real playback progress, not decorative */}
+          <div className="flex items-center gap-3 rounded-xl bg-muted px-3 py-2.5">
+            <button
+              onClick={toggle}
+              aria-label={isPlaying ? 'Pause recitation' : 'Play recitation'}
+              disabled={audioLoading}
+              className="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-primary-foreground shrink-0 disabled:opacity-40"
+            >
+              {audioLoading ? (
+                <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin block" />
+              ) : isPlaying ? (
+                <PauseIcon />
+              ) : (
+                <PlayIcon />
+              )}
+            </button>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-foreground truncate">{RECITER_NAME}</p>
+              <div className="h-1 rounded-full bg-border mt-1.5 relative overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 bg-primary rounded-full transition-[width] duration-150"
+                  style={{ width: `${Math.round(audioProgress * 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
 
           {/* Tafsir loading skeleton */}
           {loading && (
@@ -202,13 +228,12 @@ export function AyahDetailSheet({ ayah, surahName, onClose }: AyahDetailSheetPro
                 </p>
               </div>
 
-              {/* Tafsir */}
               {detail.tafsir && (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                    Tafsir
+                  <p className="text-xs font-bold text-accent uppercase tracking-wide mb-1">
+                    Tafsir · Ibn Kathir (Abridged) · Ayah {ayah.ayah}
                   </p>
-                  <p className="text-sm text-foreground leading-relaxed">
+                  <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">
                     {detail.tafsir}
                   </p>
                 </div>
@@ -233,6 +258,46 @@ export function AyahDetailSheet({ ayah, surahName, onClose }: AyahDetailSheetPro
               </p>
             </div>
           )}
+
+          {/* Notes — local, ayah-anchored; compiled per-surah on QuranPage */}
+          <div className="pt-2 border-t border-border">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+              Your notes
+            </p>
+            <div className="space-y-2 mb-3">
+              {notes.map((note) => (
+                <div key={note.id} className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2">
+                  <p className="text-sm text-foreground flex-1 leading-relaxed">{note.text}</p>
+                  <button
+                    onClick={() => note.id && deleteNote(note.id)}
+                    aria-label="Delete note"
+                    className="text-muted-foreground hover:text-foreground text-xs shrink-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <textarea
+                value={draftNote}
+                onChange={(e) => setDraftNote(e.target.value)}
+                placeholder="Write a reflection on this ayah..."
+                rows={2}
+                className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground resize-none"
+              />
+              <button
+                onClick={async () => {
+                  await addNote(draftNote)
+                  setDraftNote('')
+                }}
+                disabled={!draftNote.trim()}
+                className="self-end rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-semibold disabled:opacity-40"
+              >
+                Save
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </>

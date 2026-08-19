@@ -78,6 +78,7 @@ export function usePrayerLog(userId?: string | null) {
 
   return {
     prayers,
+    records,
     getStatus,
     togglePrayer,
     prayedCount,

@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { AuthCallbackPage } from '@/pages/AuthCallbackPage'
+import { HomePage } from '@/pages/HomePage'
 
 // Auto-reload on stale chunk errors (happens after deploys)
 function lazyWithReload<T extends { default: React.ComponentType }>(
@@ -29,9 +30,6 @@ function lazyWithReload<T extends { default: React.ComponentType }>(
   )
 }
 
-const DashboardPage = lazyWithReload(() =>
-  import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
-)
 const AdhkarPage = lazyWithReload(() =>
   import('@/pages/AdhkarPage').then((m) => ({ default: m.AdhkarPage })),
 )
@@ -55,11 +53,14 @@ const SettingsPage = lazyWithReload(() =>
 const AdminPage = lazyWithReload(() =>
   import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })),
 )
-const LaylatulQadrPage = lazyWithReload(() =>
-  import('@/pages/LaylatulQadrPage').then((m) => ({ default: m.LaylatulQadrPage })),
-)
 const MusabaqahPage = lazyWithReload(() =>
   import('@/pages/MusabaqahPage').then((m) => ({ default: m.MusabaqahPage })),
+)
+const ZakatPage = lazyWithReload(() =>
+  import('@/pages/ZakatPage').then((m) => ({ default: m.ZakatPage })),
+)
+const SurahTafsirPage = lazyWithReload(() =>
+  import('@/pages/SurahTafsirPage').then((m) => ({ default: m.SurahTafsirPage })),
 )
 
 function RouteErrorFallback() {
@@ -93,11 +94,9 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: (
-          <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading...</div>}>
-            <ErrorBoundary level="feature">
-              <DashboardPage />
-            </ErrorBoundary>
-          </Suspense>
+          <ErrorBoundary level="feature">
+            <HomePage />
+          </ErrorBoundary>
         ),
       },
       {
@@ -161,11 +160,21 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'laylah',
+        path: 'zakat',
         element: (
           <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading...</div>}>
             <ErrorBoundary level="feature">
-              <LaylatulQadrPage />
+              <ZakatPage />
+            </ErrorBoundary>
+          </Suspense>
+        ),
+      },
+      {
+        path: 'quran/tafsir/:surahId',
+        element: (
+          <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading...</div>}>
+            <ErrorBoundary level="feature">
+              <SurahTafsirPage />
             </ErrorBoundary>
           </Suspense>
         ),
