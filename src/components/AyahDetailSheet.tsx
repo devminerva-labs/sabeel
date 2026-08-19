@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArabicText } from '@/components/ArabicText'
+import { TafsirText } from '@/components/TafsirText'
 import { getAyahDetail, type AyahDetail } from '@/lib/api/tafsir.api'
 import { useQuranNotes } from '@/hooks/useQuranNotes'
 import { useAuth } from '@/hooks/useAuth'
@@ -233,9 +234,7 @@ export function AyahDetailSheet({ ayah, surahName, onClose }: AyahDetailSheetPro
                   <p className="text-xs font-bold text-accent uppercase tracking-wide mb-1">
                     Tafsir · Ibn Kathir (Abridged) · Ayah {ayah.ayah}
                   </p>
-                  <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">
-                    {detail.tafsir}
-                  </p>
+                  <TafsirText text={detail.tafsir} className="text-sm text-foreground leading-relaxed" />
                 </div>
               )}
             </>

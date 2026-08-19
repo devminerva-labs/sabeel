@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArabicText } from '@/components/ArabicText'
+import { TafsirText } from '@/components/TafsirText'
 import { getSurahCached } from '@/lib/api/quran.api'
 import { getAyahDetail, type AyahDetail } from '@/lib/api/tafsir.api'
 import { SURAH_DATA } from '@/content/surah-data'
@@ -142,9 +143,7 @@ export function SurahTafsirPage() {
                         Tafsir · Ibn Kathir (Abridged)
                         {rangeStart !== a.ayah && ` · Ayahs ${rangeStart}-${a.ayah}`}
                       </p>
-                      <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                        {a.detail.tafsir}
-                      </p>
+                      <TafsirText text={a.detail.tafsir} className="text-sm text-muted-foreground leading-relaxed" />
                     </div>
                   )}
                   {a.error && (
