@@ -64,6 +64,9 @@ export function DhikrCard({ dhikr, count, onIncrement, isAnxiety = false }: Dhik
           {dhikr.virtue && (
             <p className="text-xs text-muted-foreground italic">{dhikr.virtue}</p>
           )}
+          {dhikr.context && (
+            <p className="text-xs font-medium text-foreground">{dhikr.context}</p>
+          )}
         </div>
       )}
     </div>
