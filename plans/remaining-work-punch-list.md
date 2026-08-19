@@ -8,8 +8,8 @@ Ship with just Sayyidul Istighfar as the only `keyDua` (no more added yet). Push
 ## 2. ~~Run the `send-reminder-push` Deno test for real~~ — Done
 Installed Deno via Homebrew, ran `deno test` (7/7 pass) and `deno check` on the whole function (clean) — first real confirmation this typechecks and behaves correctly under Deno, not just hand-reviewed.
 
-## 3. Commit the session's work
-Nothing has been committed to git this entire session — 125 changed files (tafsir fix, in-app + push notification system, Zikr rich supplications, new Supabase project migration). Needs to be split into logical commits, not one giant one.
+## 3. ~~Commit the session's work~~ — Done
+Split into 8 logical commits (four-pillar redesign, notifications, Zikr rich supplications, planning docs, plus unrelated pre-existing work: Arabic learning, quiz generation, screenshots/todos). Also untracked `tsconfig.tsbuildinfo` (a build cache artifact that was accidentally committed before). Working tree is clean; all 43 tests still pass.
 
 ## 4. Zakat backup opt-in toggle
 `useZakatObligation.ts:13` — "Zakat is local-only for now (never auto-synced)... financial [sensitivity]." The original plan (`plans/sabeel-four-pillar-redesign.md`) specified this as **opt-in**, not permanently local-only: "`zakatObligations` is registered `'opt-in'`... with an explicit opt-in toggle in Settings ('Back up Zakat records to my account')." `SettingsPage.tsx` has no such toggle today — the opt-in mechanism was never built, only the "stay local by default" half.
