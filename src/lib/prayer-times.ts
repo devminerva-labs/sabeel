@@ -9,6 +9,7 @@ const METHOD_STORAGE_KEY = 'sabeel_calc_method'
 
 export interface PrayerTimesResult {
   fajr: Date
+  sunrise: Date
   dhuhr: Date
   asr: Date
   maghrib: Date
@@ -52,6 +53,7 @@ export function getPrayerTimes(date: Date, coords?: Coordinates): PrayerTimesRes
   const pt = new PrayerTimes(c, date, getCalculationParams())
   return {
     fajr: pt.fajr,
+    sunrise: pt.sunrise,
     dhuhr: pt.dhuhr,
     asr: pt.asr,
     maghrib: pt.maghrib,

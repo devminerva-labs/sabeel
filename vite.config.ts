@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig, defaultExclude } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -10,11 +10,19 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // injectManifest (custom src/sw.ts) instead of the auto-generated
+      // service worker — needed to add a `push` event handler for Web Push.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'og-image.png', 'fonts/*.woff2', 'icons/*.png'],
       manifest: {
-        name: 'Sabeel - Ramadan Companion',
+        name: 'Sabeel - Your Path to Allah',
         short_name: 'Sabeel',
-        description: 'Track your Quran recitation and Adhkar this Ramadan',
+        description: 'Quran, Salah, Zakat, and Zikr — your year-round Islamic companion',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -32,33 +40,10 @@ export default defineConfig({
           { src: '/icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Quran', short_name: 'Quran', url: '/quran' },
-          { name: 'Adhkar', url: '/adhkar' },
-        ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Exclude auth callback from service worker navigation handling
-        // Safari rejects cached redirect responses from service workers
-        navigateFallbackDenylist: [/^\/auth\/callback/],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'sabeel-api',
-              networkTimeoutSeconds: 3,
-              expiration: { maxAgeSeconds: 86400 },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/api\.quran\.com\/api\/v4\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'quran-api',
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
+          { name: 'Quran', short_name: 'Quran', url: '/app/quran' },
+          { name: 'Salah', short_name: 'Salah', url: '/app/prayer' },
+          { name: 'Zakat', short_name: 'Zakat', url: '/app/zakat' },
+          { name: 'Zikr', short_name: 'Zikr', url: '/app/adhkar' },
         ],
       },
     }),
@@ -72,7 +57,12 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     // fake-indexeddb/auto must be in setupFiles (not just imported in tests)
-    // for dexie-react-hooks useLiveQuery to work correctly in test environment
-    setupFiles: ['fake-indexeddb/auto'],
+    // for dexie-react-hooks useLiveQuery to work correctly in test environment.
+    // ./src/test/setup.ts replaces Node's built-in (non-functional in this
+    // environment) localStorage with a working in-memory polyfill.
+    setupFiles: ['fake-indexeddb/auto', './src/test/setup.ts'],
+    // supabase/functions/** are Deno edge functions with their own Deno.test
+    // files (jsr: imports, Deno globals) — run via `deno test`, not Vitest.
+    exclude: [...defaultExclude, 'supabase/functions/**'],
   },
 })
