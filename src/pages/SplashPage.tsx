@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth'
 // a real splash even when auth resolves instantly, then routes to /app for
 // a returning signed-in user or /login otherwise — the standard "check
 // auth during splash" native-app pattern, not a marketing page.
-const MIN_DISPLAY_MS = 1500
+const MIN_DISPLAY_MS = 10000
 const navigationStart = performance.now()
 
 export function SplashPage() {
@@ -56,6 +56,10 @@ export function SplashPage() {
       >
         Sabeel
       </span>
+      <div
+        className="mt-8 w-6 h-6 rounded-full animate-spin"
+        style={{ border: '2px solid rgba(250, 248, 242, 0.25)', borderTopColor: '#faf8f2' }}
+      />
     </div>
   )
 }
