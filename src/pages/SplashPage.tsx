@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth'
 // a real splash even when auth resolves instantly, then routes to /app for
 // a returning signed-in user or /login otherwise — the standard "check
 // auth during splash" native-app pattern, not a marketing page.
-const MIN_DISPLAY_MS = 700
+const MIN_DISPLAY_MS = 1500
 const navigationStart = performance.now()
 
 export function SplashPage() {
