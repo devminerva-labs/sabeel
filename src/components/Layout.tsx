@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, NavLink } from 'react-router-dom'
 import { OfflineIndicator } from '@/components/OfflineIndicator'
 import { ReminderBanner } from '@/components/ReminderBanner'
@@ -12,9 +13,32 @@ const navItems = [
   { to: '/app/adhkar', label: 'Zikr', Icon: ZikrIcon, tint: 'var(--color-pillar-zikr)' },
 ] as const
 
+const SIGNED_OUT_BANNER_MS = 6000
+
 export function Layout() {
   const { isDark, setTheme } = useTheme()
-  const { user } = useAuth()
+  const { user, isLoading } = useAuth()
+  const [showSignedOutBanner, setShowSignedOutBanner] = useState(false)
+  const prevUserIdRef = useRef<string | null>(null)
+
+  // Most pages work without an account, so they don't hard-redirect when the
+  // user becomes unauthenticated — they just fall back to a signed-out state
+  // (e.g. HalaqahPage's NotLoggedIn). That's silent, though: if a session
+  // expires mid-use, nothing tells the user why their data/avatar vanished.
+  // Surface that transition once, here, for every /app/* page.
+  useEffect(() => {
+    if (isLoading) return
+    if (prevUserIdRef.current && !user) {
+      setShowSignedOutBanner(true)
+    }
+    prevUserIdRef.current = user?.id ?? null
+  }, [user, isLoading])
+
+  useEffect(() => {
+    if (!showSignedOutBanner) return
+    const timer = setTimeout(() => setShowSignedOutBanner(false), SIGNED_OUT_BANNER_MS)
+    return () => clearTimeout(timer)
+  }, [showSignedOutBanner])
 
   function toggleTheme() {
     setTheme(isDark ? 'light' : 'dark')
@@ -78,6 +102,24 @@ export function Layout() {
       </header>
 
       <ReminderBanner />
+
+      {showSignedOutBanner && (
+        <div className="max-w-lg mx-auto px-4 pt-3">
+          <div
+            role="status"
+            className="rounded-xl border border-border bg-muted/60 pl-3 pr-2 py-2.5 flex items-center justify-between gap-3"
+          >
+            <p className="text-sm text-foreground">You've been signed out.</p>
+            <button
+              onClick={() => setShowSignedOutBanner(false)}
+              aria-label="Dismiss"
+              className="text-muted-foreground hover:text-foreground p-1 shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main content */}
       <main className="flex-1 px-4 py-6 pb-20 max-w-lg mx-auto w-full">
