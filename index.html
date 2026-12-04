@@ -57,28 +57,58 @@
         gap: 4px;
         background: radial-gradient(circle at 50% 32%, #204a30, #0f2417 75%);
       }
+      #boot-splash .glow {
+        position: absolute;
+        top: 18%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20rem;
+        height: 20rem;
+        background: radial-gradient(circle, rgba(232, 185, 79, 0.16), transparent 70%);
+        pointer-events: none;
+      }
       #boot-splash .mark {
         font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
-        font-size: 5.5rem;
+        font-size: 7rem;
         line-height: 1;
         color: #faf8f2;
-        text-shadow: 0 0 40px rgba(212, 160, 23, 0.35);
+        text-shadow: 0 0 56px rgba(232, 185, 79, 0.4);
+        position: relative;
+      }
+      #boot-splash .divider {
+        width: 1.5rem;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(232, 185, 79, 0.6), transparent);
+        margin: 20px 0 16px;
       }
       #boot-splash .word {
         font-family: 'Inter', system-ui, sans-serif;
-        font-size: 0.95rem;
+        font-size: 1.0625rem;
         font-weight: 800;
-        letter-spacing: 0.16em;
+        letter-spacing: 0.22em;
         text-transform: uppercase;
         color: #faf8f2;
-        margin-top: 8px;
+      }
+      #boot-splash .tagline {
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 1rem;
+        color: rgba(250, 248, 242, 0.72);
+        margin-top: 10px;
+        letter-spacing: 0.01em;
+      }
+      #boot-splash .tagline em {
+        font-style: italic;
+        color: #e8b94f;
       }
     </style>
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
     <div id="boot-splash" aria-hidden="true">
+      <div class="glow"></div>
       <span class="mark">س</span>
+      <div class="divider"></div>
       <span class="word">Sabeel</span>
+      <p class="tagline"><em>Your path,</em> to Allah.</p>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

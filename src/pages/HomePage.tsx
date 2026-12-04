@@ -62,19 +62,23 @@ export function HomePage() {
         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
           {formatHijriDate(now)}
         </p>
-        <p className="text-xl font-bold text-foreground mt-1">
+        <p className="text-[1.75rem] font-semibold text-foreground mt-1 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
           Assalamu Alaikum{name ? `, ${name}` : ''}
         </p>
       </div>
 
       <div
-        className="rounded-2xl p-4 text-white"
-        style={{ background: 'linear-gradient(160deg, var(--color-primary), var(--color-secondary))' }}
+        className="relative overflow-hidden rounded-[2rem] p-5 text-white shadow-xl"
+        style={{ background: 'linear-gradient(155deg, var(--color-primary), var(--color-secondary))' }}
       >
-        <p className="text-[11px] font-bold uppercase tracking-wide opacity-75">
+        <div
+          className="absolute pointer-events-none"
+          style={{ top: '-40%', right: '-20%', width: '70%', height: '140%', background: 'radial-gradient(circle, rgba(255,255,255,.22), transparent 65%)' }}
+        />
+        <p className="relative text-[11px] font-bold uppercase tracking-wide opacity-80">
           Next — {next.name.charAt(0).toUpperCase() + next.name.slice(1)}
         </p>
-        <p className="text-3xl font-extrabold mt-0.5 mb-3">
+        <p className="relative text-[2.125rem] font-semibold mt-1 mb-3 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
           {(() => {
             const diffMs = next.time.getTime() - now.getTime()
             const mins = Math.max(0, Math.round(diffMs / 60000))
@@ -83,7 +87,7 @@ export function HomePage() {
             return h > 0 ? `in ${h}h ${m}m` : `in ${m}m`
           })()}
         </p>
-        <div className="flex justify-between">
+        <div className="relative flex justify-between">
           {FARD_ORDER.map((p) => {
             const Icon = PRAYER_ICONS[p]
             const isNext = p === next.name
@@ -102,18 +106,18 @@ export function HomePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         {tiles.map(({ label, stat, tint, to, Icon }) => (
           <button
             key={label}
             onClick={() => navigate(to)}
-            className="rounded-xl border border-border bg-background-raised p-3 text-left hover:bg-muted/50 transition-colors"
+            className="rounded-[1.5rem] bg-background-raised p-4 text-left shadow-sm hover:shadow-md transition-shadow"
           >
             <div
-              className="h-9 w-9 rounded-lg flex items-center justify-center mb-2"
-              style={{ backgroundColor: tint }}
+              className="h-10 w-10 rounded-full flex items-center justify-center mb-2.5"
+              style={{ backgroundColor: `color-mix(in srgb, ${tint} 16%, var(--color-background-raised))`, color: tint }}
             >
-              <Icon className="h-[18px] w-[18px] text-white" />
+              <Icon className="h-[18px] w-[18px]" />
             </div>
             <p className="text-sm font-bold text-foreground">{label}</p>
             <p className="text-xs text-muted-foreground">{stat}</p>
@@ -124,7 +128,7 @@ export function HomePage() {
       {bookmark && (
         <button
           onClick={() => navigate('/app/quran', { state: { resumeJuz: bookmark.juzNumber } })}
-          className="w-full rounded-xl border border-primary/20 bg-primary/5 p-4 text-left hover:bg-primary/10 transition-colors"
+          className="w-full rounded-[1.5rem] bg-primary/5 p-5 text-left shadow-sm hover:shadow-md transition-shadow"
         >
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Continue Reading</p>
           <p className="text-base font-semibold text-foreground mt-0.5">
@@ -159,7 +163,7 @@ function MoreSection() {
           <button
             key={to}
             onClick={() => navigate(to)}
-            className="rounded-xl border border-border bg-background-raised p-3 text-left hover:bg-muted/50 transition-colors"
+            className="rounded-2xl bg-background-raised p-3 text-left shadow-sm hover:shadow-md transition-shadow"
           >
             <Icon className="h-5 w-5 text-muted-foreground mb-2" />
             <p className="text-xs font-bold text-foreground">{label}</p>

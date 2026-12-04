@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, type CSSProperties } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { QuranReader } from '@/components/QuranReader'
@@ -31,16 +31,16 @@ type QuranView = 'juz' | 'surah'
 
 function ViewToggle({ view, onChange }: { view: QuranView; onChange: (v: QuranView) => void }) {
   return (
-    <div className="flex rounded-lg bg-muted p-1 gap-1" role="tablist" aria-label="Quran view">
+    <div className="flex rounded-full bg-muted p-1 gap-1" role="tablist" aria-label="Quran view">
       {(['juz', 'surah'] as const).map((v) => (
         <button
           key={v}
           role="tab"
           aria-selected={view === v}
           onClick={() => onChange(v)}
-          className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
+          className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-150 ${
             view === v
-              ? 'bg-background text-foreground shadow-sm'
+              ? 'bg-background-raised text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -254,7 +254,7 @@ export function QuranPage() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Quran</h1>
+          <h1 className="text-[1.625rem] font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Quran</h1>
         </div>
         <ContinueReadingCard bookmark={lastBookmark} onResume={openJuz} />
         <ViewToggle view={view} onChange={setView} />
@@ -325,7 +325,7 @@ function QuranGridView({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold">Quran</h1>
+          <h1 className="text-[1.625rem] font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Quran</h1>
           {dayNumber && (
             <p className="text-sm text-muted-foreground">Day {dayNumber} of Ramadan</p>
           )}
@@ -436,10 +436,10 @@ function QuranGridWithReader({
       {JUZ_DATA.map((juz) => {
         const id = juzId(juz.id)
         const status = getStatus(id)
-        const statusStyles: Record<string, string> = {
-          not_started: 'bg-status-not-started text-foreground/60',
-          in_progress: 'bg-status-in-progress text-amber-950',
-          completed: 'bg-status-completed text-green-950',
+        const statusStyle: Record<string, CSSProperties> = {
+          not_started: { background: 'var(--color-muted)', color: 'var(--color-muted-foreground)' },
+          in_progress: { background: 'color-mix(in srgb, var(--color-status-in-progress) 28%, var(--color-background-raised))', color: '#92650a' },
+          completed: { background: 'color-mix(in srgb, var(--color-status-completed) 20%, var(--color-background-raised))', color: '#15803d' },
         }
 
         return (
@@ -451,7 +451,8 @@ function QuranGridWithReader({
             onPointerLeave={() => { cancelLongPress(); handlePrefetchCancel() }}
             onFocus={() => handlePrefetch(juz.id)}
             onBlur={handlePrefetchCancel}
-            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-medium transition-colors duration-200 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 outline-none select-none ${statusStyles[status]}`}
+            style={statusStyle[status]}
+            className="aspect-square rounded-2xl flex flex-col items-center justify-center text-sm font-medium transition-transform duration-200 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 outline-none select-none"
             role="gridcell"
             aria-label={`Juz ${juz.id}, ${status}. Hold to read.`}
           >
@@ -478,7 +479,7 @@ function ContinueReadingCard({
   return (
     <button
       onClick={() => onResume(bookmark.juzNumber)}
-      className="w-full rounded-xl border border-primary/20 bg-primary/5 p-4 text-left hover:bg-primary/10 transition-colors"
+      className="w-full rounded-2xl bg-primary/5 p-4 text-left shadow-sm hover:shadow-md transition-shadow"
     >
       <p className="text-xs text-muted-foreground uppercase tracking-wide">Continue Reading</p>
       <p className="text-base font-semibold text-foreground mt-0.5">
@@ -501,7 +502,7 @@ function JuzGridReadOnly({ onSelect }: { onSelect: (juz: number) => void }) {
         <button
           key={juz.id}
           onClick={() => onSelect(juz.id)}
-          className="aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-medium bg-status-not-started text-foreground/60 transition-colors duration-200 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring outline-none"
+          className="aspect-square rounded-2xl flex flex-col items-center justify-center text-sm font-medium bg-muted text-muted-foreground transition-transform duration-200 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring outline-none"
           role="gridcell"
           aria-label={`Read Juz ${juz.id}`}
         >

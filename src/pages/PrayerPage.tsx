@@ -139,23 +139,23 @@ export function PrayerPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Prayer Tracker</h1>
+        <h1 className="text-[1.625rem] font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Prayer Tracker</h1>
         <p className="text-sm text-muted-foreground">{formattedDate}</p>
       </div>
 
       {/* Streak + on-time — grace-based, non-punitive; see plans/sabeel-four-pillar-redesign.md */}
       <div className="flex gap-3">
-        <div className="flex-1 rounded-xl border border-border bg-background-raised p-3 text-center">
-          <p className="text-xl font-extrabold tabular-nums" style={{ color: 'var(--color-pillar-salah)' }}>
+        <div className="flex-1 rounded-2xl bg-background-raised p-3.5 text-center shadow-sm">
+          <p className="text-2xl font-extrabold tabular-nums tracking-tight" style={{ color: 'var(--color-pillar-salah)' }}>
             {streak}
           </p>
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wide mt-1">Day streak</p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide mt-1.5">Day streak</p>
         </div>
-        <div className="flex-1 rounded-xl border border-border bg-background-raised p-3 text-center">
-          <p className="text-xl font-extrabold tabular-nums" style={{ color: 'var(--color-pillar-salah)' }}>
+        <div className="flex-1 rounded-2xl bg-background-raised p-3.5 text-center shadow-sm">
+          <p className="text-2xl font-extrabold tabular-nums tracking-tight" style={{ color: 'var(--color-pillar-salah)' }}>
             {Math.round(onTimeRate * 100)}%
           </p>
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wide mt-1">On time / week</p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide mt-1.5">On time / week</p>
         </div>
       </div>
 
@@ -175,7 +175,7 @@ export function PrayerPage() {
 
       {/* Khushu rating — optional, private, never shown as a trend or average */}
       {pendingKhushuPrayer && (
-        <div className="rounded-xl border border-border bg-background-raised p-3 space-y-2">
+        <div className="rounded-2xl bg-background-raised p-4 space-y-2 shadow-sm">
           <p className="text-sm font-semibold text-foreground">
             How was your focus in {capitalize(pendingKhushuPrayer.prayer)}?
           </p>
@@ -208,13 +208,13 @@ export function PrayerPage() {
 
       {/* Sunnah Rawatib */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Sunnah Rawatib</h2>
+        <h2 className="text-lg font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Sunnah Rawatib</h2>
         <p className="text-xs text-muted-foreground">12 rakats of regular Sunnah prayers</p>
         <div className="space-y-2">
           {RAWATIB_PRAYERS.map((prayer) => (
             <label
               key={prayer.type}
-              className="flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/50 transition-colors"
+              className="flex items-center gap-3 rounded-2xl bg-background-raised p-3.5 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
             >
               <input
                 type="checkbox"
@@ -233,12 +233,12 @@ export function PrayerPage() {
 
       {/* Standalone voluntary */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Additional Prayers</h2>
+        <h2 className="text-lg font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Additional Prayers</h2>
         <div className="space-y-2">
           {STANDALONE_PRAYERS.map((prayer) => (
             <label
               key={prayer.type}
-              className="flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/50 transition-colors"
+              className="flex items-center gap-3 rounded-2xl bg-background-raised p-3.5 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
             >
               <input
                 type="checkbox"

@@ -122,20 +122,20 @@ export function Layout() {
       )}
 
       {/* Main content */}
-      <main className="flex-1 px-4 py-6 pb-20 max-w-lg mx-auto w-full">
+      <main className="flex-1 px-4 py-6 pb-28 max-w-lg mx-auto w-full">
         <Outlet />
       </main>
 
-      {/* Bottom navigation */}
-      <nav className="fixed bottom-0 inset-x-0 bg-background border-t border-border safe-area-pb">
-        <div className="max-w-lg mx-auto flex">
+      {/* Bottom navigation — floating pill, not a full-width bar */}
+      <nav className="fixed bottom-4 inset-x-4 safe-area-pb">
+        <div className="max-w-lg mx-auto flex items-center justify-around bg-background-raised rounded-full shadow-lg px-2 py-2">
           {navItems.map(({ to, label, Icon, tint }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex-1 flex flex-col items-center gap-1 py-2 text-xs font-semibold transition-colors ${
-                  isActive ? '' : 'text-muted-foreground'
+                `relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-full text-[11px] font-semibold transition-colors ${
+                  isActive ? 'bg-muted text-foreground' : 'text-muted-foreground'
                 }`
               }
               style={({ isActive }) => (isActive ? { color: tint } : undefined)}

@@ -638,15 +638,15 @@ export function getAdhkarByTheme(theme: AdhkarTheme): Dhikr[] {
   return ADHKAR_DATA.filter((d) => d.themes?.includes(theme))
 }
 
-export const CATEGORIES: { id: AdhkarCategory; label: string; labelAr: string; icon: string }[] = [
-  { id: 'morning', label: 'Morning', labelAr: 'أذكار الصباح', icon: '🌅' },
-  { id: 'evening', label: 'Evening', labelAr: 'أذكار المساء', icon: '🌙' },
-  { id: 'after_prayer', label: 'After Prayer', labelAr: 'أذكار بعد الصلاة', icon: '🕌' },
-  { id: 'before_sleep', label: 'Before Sleep', labelAr: 'أذكار النوم', icon: '😴' },
-  { id: 'eating', label: 'Eating & Iftar', labelAr: 'أذكار الطعام والإفطار', icon: '🍽️' },
-  { id: 'home', label: 'Home & Travel', labelAr: 'أذكار البيت والسفر', icon: '🏡' },
-  { id: 'quran_dua', label: "Du'as from the Quran", labelAr: 'أدعية من القرآن الكريم', icon: '📖' },
-  { id: 'anxiety', label: 'Anxiety & Stress', labelAr: 'أذكار القلق والتوتر', icon: '🤲' },
+export const CATEGORIES: { id: AdhkarCategory; label: string; labelAr: string }[] = [
+  { id: 'morning', label: 'Morning', labelAr: 'أذكار الصباح' },
+  { id: 'evening', label: 'Evening', labelAr: 'أذكار المساء' },
+  { id: 'after_prayer', label: 'After Prayer', labelAr: 'أذكار بعد الصلاة' },
+  { id: 'before_sleep', label: 'Before Sleep', labelAr: 'أذكار النوم' },
+  { id: 'eating', label: 'Eating & Iftar', labelAr: 'أذكار الطعام والإفطار' },
+  { id: 'home', label: 'Home & Travel', labelAr: 'أذكار البيت والسفر' },
+  { id: 'quran_dua', label: "Du'as from the Quran", labelAr: 'أدعية من القرآن الكريم' },
+  { id: 'anxiety', label: 'Anxiety & Stress', labelAr: 'أذكار القلق والتوتر' },
 ]
 
 export const THEMES: { id: AdhkarTheme; label: string }[] = [

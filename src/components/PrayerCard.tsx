@@ -29,12 +29,12 @@ export function PrayerCard({ prayer, time, status, onToggle, isNext = false }: P
   return (
     <button
       onClick={onToggle}
-      className={`w-full rounded-xl border p-3 flex items-center gap-3 transition-colors active:scale-[0.98] ${
-        isNext ? 'border-primary bg-primary/5' : 'border-border bg-background-raised'
+      className={`w-full rounded-2xl p-3.5 flex items-center gap-3 transition-shadow active:scale-[0.98] ${
+        isNext ? 'bg-primary/5 shadow-md' : 'bg-background-raised shadow-sm hover:shadow-md'
       }`}
     >
       <div
-        className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+        className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${
           isNext ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary'
         }`}
       >

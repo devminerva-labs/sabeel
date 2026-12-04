@@ -75,14 +75,14 @@ export function ZakatPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-xl font-bold text-foreground">Zakat</h1>
+        <h1 className="text-[1.625rem] font-semibold text-foreground tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Zakat</h1>
         <p className="text-sm text-muted-foreground">This year's obligation</p>
       </header>
 
       {/* Obligation — top, live, always the first thing you see */}
       <div
-        className="rounded-2xl p-5 text-white"
-        style={{ background: 'linear-gradient(160deg, #e0b02a, #b8860f)' }}
+        className="rounded-[2rem] p-6 text-white shadow-xl"
+        style={{ background: 'linear-gradient(155deg, #e0b02a, #b8860f)' }}
       >
         <p className="text-[11px] font-bold uppercase tracking-wide opacity-75">
           {result.isObligated ? 'Estimated obligation' : 'Below nisab — not currently obligated'}
@@ -94,7 +94,7 @@ export function ZakatPage() {
       </div>
 
       {/* The one input that drives the calculation */}
-      <div className="rounded-xl border border-border bg-background-raised p-4 space-y-2">
+      <div className="rounded-2xl bg-background-raised p-4 space-y-2 shadow-sm">
         <label className="block">
           <span className="text-sm font-semibold text-foreground">Your total savings</span>
           <input
@@ -104,21 +104,21 @@ export function ZakatPage() {
             onChange={(e) => setSavings(e.target.value)}
             placeholder="0"
             autoFocus
-            className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-lg text-foreground"
+            className="mt-2 w-full rounded-xl bg-muted px-3 py-2.5 text-lg text-foreground"
           />
         </label>
       </div>
 
       <button
         onClick={handleSave}
-        className="w-full rounded-xl py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        className="w-full rounded-full py-3.5 text-sm font-bold text-white transition-opacity hover:opacity-90 shadow-lg"
         style={{ backgroundColor: 'var(--color-pillar-zakat)' }}
       >
         {obligation ? 'Update' : 'Save'}
       </button>
 
       {/* Compact, secondary settings — needed for a correct number, kept out of the way */}
-      <details className="rounded-xl border border-border bg-background-raised p-3">
+      <details className="rounded-2xl bg-background-raised p-3 shadow-sm">
         <summary className="text-xs font-semibold text-muted-foreground cursor-pointer">
           Nisab & currency settings
         </summary>
@@ -171,7 +171,7 @@ export function ZakatPage() {
       </details>
 
       {/* Education — visible, not hidden behind a click */}
-      <div className="rounded-xl border border-border bg-background-raised p-4 space-y-3">
+      <div className="rounded-2xl bg-background-raised p-4 space-y-3 shadow-sm">
         <div>
           <p className="text-sm font-semibold text-foreground">What is Zakat?</p>
           <p className="text-xs text-muted-foreground leading-relaxed mt-1">
@@ -193,7 +193,7 @@ export function ZakatPage() {
 
       {/* Payment plan — secondary, only once an obligation is saved */}
       {obligation && obligation.obligationTotal > 0 && (
-        <div className="rounded-xl border border-border bg-background-raised p-4 space-y-3">
+        <div className="rounded-2xl bg-background-raised p-4 space-y-3 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Payment plan</p>
             {remaining !== null && (
@@ -218,11 +218,11 @@ export function ZakatPage() {
               value={paymentAmount}
               onChange={(e) => setPaymentAmount(e.target.value)}
               placeholder="Amount paid"
-              className="flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground"
+              className="flex-1 rounded-xl bg-muted px-3 py-2 text-sm text-foreground"
             />
             <button
               onClick={handleAddPayment}
-              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-white"
+              className="rounded-full px-4 py-2 text-sm font-semibold text-white"
               style={{ backgroundColor: 'var(--color-pillar-zakat)' }}
             >
               Log payment

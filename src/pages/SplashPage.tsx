@@ -29,36 +29,66 @@ export function SplashPage() {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col items-center justify-center gap-1"
+      className="fixed inset-0 flex flex-col items-center justify-center gap-1 overflow-hidden"
       style={{ background: 'radial-gradient(circle at 50% 32%, #204a30, #0f2417 75%)' }}
       aria-hidden="true"
     >
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          top: '18%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '20rem',
+          height: '20rem',
+          background: 'radial-gradient(circle, rgba(232, 185, 79, 0.16), transparent 70%)',
+        }}
+      />
       <span
-        className="leading-none"
+        className="leading-none relative"
         style={{
           fontFamily: "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif",
-          fontSize: '5.5rem',
+          fontSize: '7rem',
           color: '#faf8f2',
-          textShadow: '0 0 40px rgba(212, 160, 23, 0.35)',
+          textShadow: '0 0 56px rgba(232, 185, 79, 0.4)',
         }}
       >
         س
       </span>
+      <div
+        style={{
+          width: '1.5rem',
+          height: '1px',
+          background: 'linear-gradient(90deg, transparent, rgba(232, 185, 79, 0.6), transparent)',
+          margin: '20px 0 16px',
+        }}
+      />
       <span
-        className="mt-2 uppercase"
+        className="uppercase"
         style={{
           fontFamily: "'Inter', system-ui, sans-serif",
-          fontSize: '0.95rem',
+          fontSize: '1.0625rem',
           fontWeight: 800,
-          letterSpacing: '0.16em',
+          letterSpacing: '0.22em',
           color: '#faf8f2',
         }}
       >
         Sabeel
       </span>
+      <p
+        style={{
+          fontFamily: "'Fraunces', Georgia, serif",
+          fontSize: '1rem',
+          color: 'rgba(250, 248, 242, 0.72)',
+          marginTop: '10px',
+          letterSpacing: '0.01em',
+        }}
+      >
+        <em style={{ fontStyle: 'italic', color: '#e8b94f' }}>Your path,</em> to Allah.
+      </p>
       <div
-        className="mt-8 w-6 h-6 rounded-full animate-spin"
-        style={{ border: '2px solid rgba(250, 248, 242, 0.25)', borderTopColor: '#faf8f2' }}
+        className="mt-10 w-6 h-6 rounded-full animate-spin"
+        style={{ border: '2px solid rgba(250, 248, 242, 0.25)', borderTopColor: '#e8b94f' }}
       />
     </div>
   )

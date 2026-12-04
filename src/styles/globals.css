@@ -10,8 +10,9 @@
   --color-accent: #d4a017;
   --color-accent-foreground: #1a1a1a;
 
-  /* Semantic — warm paper, not flat white (ties to mushaf page color) */
-  --color-background: #faf8f2;
+  /* Semantic — plain white canvas; the mushaf reading page keeps its own
+     warm cream tone (--color-mushaf-bg below), independent of this. */
+  --color-background: #ffffff;
   --color-background-raised: #ffffff;
   --color-foreground: #16241a;
   --color-muted: #f1efe4;
@@ -39,6 +40,10 @@
   --font-arabic: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
   --font-arabic-ui: 'Noto Naskh Arabic', serif;
   --font-sans: 'Inter', system-ui, sans-serif;
+  /* Display serif for headlines/statement moments (greetings, page titles,
+     splash tagline) — Georgia fallback only, same zero-network-font
+     philosophy as --font-sans above (this is a PWA; no Google Fonts fetch). */
+  --font-display: 'Fraunces', Georgia, serif;
 
   /* Spacing */
   --radius: 0.75rem;
