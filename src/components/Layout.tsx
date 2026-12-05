@@ -4,9 +4,10 @@ import { OfflineIndicator } from '@/components/OfflineIndicator'
 import { ReminderBanner } from '@/components/ReminderBanner'
 import { useTheme } from '@/hooks/useTheme'
 import { useAuth } from '@/hooks/useAuth'
-import { QuranIcon, SalahIcon, ZakatIcon, ZikrIcon } from '@/components/PillarIcons'
+import { HomeIcon, QuranIcon, SalahIcon, ZakatIcon, ZikrIcon } from '@/components/PillarIcons'
 
 const navItems = [
+  { to: '/app', label: 'Home', Icon: HomeIcon, tint: 'var(--color-primary)' },
   { to: '/app/quran', label: 'Quran', Icon: QuranIcon, tint: 'var(--color-pillar-quran)' },
   { to: '/app/prayer', label: 'Salah', Icon: SalahIcon, tint: 'var(--color-pillar-salah)' },
   { to: '/app/zakat', label: 'Zakat', Icon: ZakatIcon, tint: 'var(--color-pillar-zakat)' },
@@ -133,6 +134,7 @@ export function Layout() {
             <NavLink
               key={to}
               to={to}
+              end={to === '/app'}
               className={({ isActive }) =>
                 `relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-full text-[11px] font-semibold transition-colors ${
                   isActive ? 'bg-muted text-foreground' : 'text-muted-foreground'
