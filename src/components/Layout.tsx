@@ -1,53 +1,44 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, NavLink } from 'react-router-dom'
 import { OfflineIndicator } from '@/components/OfflineIndicator'
+import { ReminderBanner } from '@/components/ReminderBanner'
 import { useTheme } from '@/hooks/useTheme'
 import { useAuth } from '@/hooks/useAuth'
-import { useRamadanContext } from '@/hooks/useRamadanContext'
-import { getLaylahPhase } from '@/lib/ramadan-dates'
-import { getPrayerTimes } from '@/lib/prayer-times'
+import { QuranIcon, SalahIcon, ZakatIcon, ZikrIcon } from '@/components/PillarIcons'
 
 const navItems = [
-  { to: '/app', label: 'Home', icon: '🏠' },
-  { to: '/app/quran', label: 'Quran', icon: '📖' },
-  { to: '/app/prayer', label: 'Prayer', icon: '🕌' },
-  { to: '/app/adhkar', label: 'Adhkar', icon: '📿' },
-  { to: '/app/prophets', label: 'Stories', icon: '✦' },
-  { to: '/app/halaqah', label: 'Halaqah', icon: '◎' },
+  { to: '/app/quran', label: 'Quran', Icon: QuranIcon, tint: 'var(--color-pillar-quran)' },
+  { to: '/app/prayer', label: 'Salah', Icon: SalahIcon, tint: 'var(--color-pillar-salah)' },
+  { to: '/app/zakat', label: 'Zakat', Icon: ZakatIcon, tint: 'var(--color-pillar-zakat)' },
+  { to: '/app/adhkar', label: 'Zikr', Icon: ZikrIcon, tint: 'var(--color-pillar-zikr)' },
 ] as const
+
+const SIGNED_OUT_BANNER_MS = 6000
 
 export function Layout() {
   const { isDark, setTheme } = useTheme()
-  const { user } = useAuth()
-  const { dayNumber } = useRamadanContext()
+  const { user, isLoading } = useAuth()
+  const [showSignedOutBanner, setShowSignedOutBanner] = useState(false)
+  const prevUserIdRef = useRef<string | null>(null)
 
-  // Manage laylah-mode class here so stars persist across all /app/* pages.
-  // Reschedules a re-check just after Maghrib so the theme activates without a reload.
-  const [laylahTick, setLaylahTick] = useState(0)
+  // Most pages work without an account, so they don't hard-redirect when the
+  // user becomes unauthenticated — they just fall back to a signed-out state
+  // (e.g. HalaqahPage's NotLoggedIn). That's silent, though: if a session
+  // expires mid-use, nothing tells the user why their data/avatar vanished.
+  // Surface that transition once, here, for every /app/* page.
   useEffect(() => {
-    if (!dayNumber) {
-      document.documentElement.classList.remove('laylah-mode')
-      return
+    if (isLoading) return
+    if (prevUserIdRef.current && !user) {
+      setShowSignedOutBanner(true)
     }
-    let timer: ReturnType<typeof setTimeout> | null = null
-    try {
-      const maghrib = getPrayerTimes(new Date()).maghrib
-      const now = new Date()
-      const phase = getLaylahPhase(dayNumber, now, maghrib)
-      document.documentElement.classList.toggle('laylah-mode', phase === 'active')
-      if (phase !== 'active' && maghrib > now) {
-        const ms = maghrib.getTime() - now.getTime()
-        timer = setTimeout(() => setLaylahTick((t) => t + 1), ms + 500)
-      }
-    } catch {
-      const phase = getLaylahPhase(dayNumber)
-      document.documentElement.classList.toggle('laylah-mode', phase === 'active')
-    }
-    return () => {
-      document.documentElement.classList.remove('laylah-mode')
-      if (timer) clearTimeout(timer)
-    }
-  }, [dayNumber, laylahTick])
+    prevUserIdRef.current = user?.id ?? null
+  }, [user, isLoading])
+
+  useEffect(() => {
+    if (!showSignedOutBanner) return
+    const timer = setTimeout(() => setShowSignedOutBanner(false), SIGNED_OUT_BANNER_MS)
+    return () => clearTimeout(timer)
+  }, [showSignedOutBanner])
 
   function toggleTheme() {
     setTheme(isDark ? 'light' : 'dark')
@@ -60,7 +51,7 @@ export function Layout() {
       {/* Sticky header */}
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-11">
-          <span className="text-sm font-semibold text-primary">Sabeel</span>
+          <NavLink to="/app" end className="text-sm font-semibold text-primary">Sabeel</NavLink>
           <div className="flex items-center gap-1">
             {/* Theme toggle */}
             <button
@@ -110,27 +101,47 @@ export function Layout() {
         </div>
       </header>
 
+      <ReminderBanner />
+
+      {showSignedOutBanner && (
+        <div className="max-w-lg mx-auto px-4 pt-3">
+          <div
+            role="status"
+            className="rounded-xl border border-border bg-muted/60 pl-3 pr-2 py-2.5 flex items-center justify-between gap-3"
+          >
+            <p className="text-sm text-foreground">You've been signed out.</p>
+            <button
+              onClick={() => setShowSignedOutBanner(false)}
+              aria-label="Dismiss"
+              className="text-muted-foreground hover:text-foreground p-1 shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main content */}
-      <main className="flex-1 px-4 py-6 pb-20 max-w-lg mx-auto w-full">
+      <main className="flex-1 px-4 py-6 pb-28 max-w-lg mx-auto w-full">
         <Outlet />
       </main>
 
-      {/* Bottom navigation */}
-      <nav className="fixed bottom-0 inset-x-0 bg-background border-t border-border safe-area-pb">
-        <div className="max-w-lg mx-auto flex">
-          {navItems.map((item) => (
+      {/* Bottom navigation — floating pill, not a full-width bar */}
+      <nav className="fixed bottom-4 inset-x-4 safe-area-pb">
+        <div className="max-w-lg mx-auto flex items-center justify-around bg-background-raised rounded-full shadow-lg px-2 py-2">
+          {navItems.map(({ to, label, Icon, tint }) => (
             <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/app'}
+              key={to}
+              to={to}
               className={({ isActive }) =>
-                `flex-1 flex flex-col items-center py-2 text-xs transition-colors ${
-                  isActive ? 'text-primary font-semibold' : 'text-muted-foreground'
+                `relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-full text-[11px] font-semibold transition-colors ${
+                  isActive ? 'bg-muted text-foreground' : 'text-muted-foreground'
                 }`
               }
+              style={({ isActive }) => (isActive ? { color: tint } : undefined)}
             >
-              <span className="text-lg mb-0.5">{item.icon}</span>
-              {item.label}
+              <Icon className="h-5 w-5" />
+              {label}
             </NavLink>
           ))}
         </div>

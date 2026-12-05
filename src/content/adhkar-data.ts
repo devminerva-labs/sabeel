@@ -1,8 +1,10 @@
-import type { AdhkarCategory } from '@/types'
+import type { AdhkarCategory, AdhkarTheme } from '@/types'
 
 export interface Dhikr {
   id: string
   category: AdhkarCategory
+  // Content-layer browse filter — never tracked/synced. See AdhkarTheme.
+  themes?: AdhkarTheme[]
   order: number
   arabic: string
   transliteration: string
@@ -10,6 +12,35 @@ export interface Dhikr {
   source: { text: string; grading: string }
   repetitions: number
   virtue: string
+  // When/where to say it, one line — display-only, shown in DhikrCard's
+  // expand panel. Deliberately one field, not several: nothing reads
+  // occasion/timing/place separately.
+  context?: string
+  // Opt-in: this dua gets its own reminder copy instead of the generic
+  // category nudge when it's still pending in its window. An object (not a
+  // bare boolean) because the reminder needs a short display title/body
+  // that nothing else on this interface can supply. Keep this set small —
+  // see "Notification fatigue" in plans/feat-zikr-rich-supplications.md.
+  keyDua?: { reminderTitle: string; reminderBody: string }
+}
+
+// Sayyid al-Istighfar ("the master of seeking forgiveness") — Sahih
+// al-Bukhari 6306, narrated by Shaddad ibn Aws. The hadith itself gives two
+// distinct recitation windows (day/night) with two distinct conditions, so
+// it's two Dhikr entries below sharing this one content object — not a
+// single entry needing a multi-category mechanism this app doesn't have.
+const sayyidulIstighfar = {
+  themes: ['forgiveness'] as AdhkarTheme[],
+  arabic:
+    'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+  transliteration:
+    "Allāhumma anta rabbī, lā ilāha illā anta, khalaqtanī wa ana ʿabduka, wa ana ʿalā ʿahdika wa waʿdika mastaṭaʿtu, aʿūdhu bika min sharri mā ṣanaʿtu, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu bi-dhanbī, faghfir lī fa-innahu lā yaghfiru-dh-dhunūba illā anta.",
+  translation:
+    'O Allah, You are my Lord, none has the right to be worshipped but You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me, and I acknowledge my sin, so forgive me, for none forgives sins except You.',
+  source: { text: 'Bukhari 6306', grading: 'Sahih' },
+  repetitions: 1,
+  virtue:
+    'Called "Sayyid al-Istighfar" (the master of seeking forgiveness) by the Prophet ﷺ himself: whoever recites it during the day with certainty of faith and dies that day before evening is among the people of Paradise; whoever recites it at night with certainty and dies before morning is among the people of Paradise.',
 }
 
 export const ADHKAR_DATA: Dhikr[] = [
@@ -17,8 +48,20 @@ export const ADHKAR_DATA: Dhikr[] = [
   // MORNING ADHKAR (أذكار الصباح)
   // ============================================================
   {
+    id: 'morning-sayyidul-istighfar',
+    category: 'morning',
+    order: 0,
+    ...sayyidulIstighfar,
+    context: 'Once after Fajr, in the morning.',
+    keyDua: {
+      reminderTitle: 'Have you said Sayyidul Istighfar this morning?',
+      reminderBody: 'The Prophet ﷺ called this the master of seeking forgiveness.',
+    },
+  },
+  {
     id: 'morning-01',
     category: 'morning',
+    themes: ['gratitude'],
     order: 1,
     arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
     transliteration: "Asbahnā wa asbahal-mulku lillāh, walhamdu lillāh, lā ilāha illallāhu wahdahu lā sharīka lah, lahul-mulku wa lahul-hamd, wa huwa 'alā kulli shay'in qadīr",
@@ -30,6 +73,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'morning-02',
     category: 'morning',
+    themes: ['guidance'],
     order: 2,
     arabic: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ',
     transliteration: 'Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūtu wa ilaykan-nushūr',
@@ -41,6 +85,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'morning-03',
     category: 'morning',
+    themes: ['forgiveness'],
     order: 3,
     arabic: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ',
     transliteration: 'Subḥānallāhi wa biḥamdih',
@@ -52,6 +97,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'morning-04',
     category: 'morning',
+    themes: ['guidance'],
     order: 4,
     arabic: 'لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
     transliteration: 'Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ʿalā kulli shayʾin qadīr',
@@ -63,6 +109,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'morning-05',
     category: 'morning',
+    themes: ['forgiveness', 'protection', 'provision'],
     order: 5,
     arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي',
     transliteration: "Allāhumma innī as'alukal-'āfiyata fid-dunyā wal-ākhirah. Allāhumma innī as'alukal-'afwa wal-'āfiyata fī dīnī wa dunyāya wa ahlī wa mālī",
@@ -74,6 +121,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'morning-06',
     category: 'morning',
+    themes: ['protection'],
     order: 6,
     arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
     transliteration: "Bismillāhilladhī lā yaḍurru ma'asmihi shay'un fil-arḍi wa lā fis-samā'i wa huwas-samī'ul-'alīm",
@@ -87,8 +135,20 @@ export const ADHKAR_DATA: Dhikr[] = [
   // EVENING ADHKAR (أذكار المساء)
   // ============================================================
   {
+    id: 'evening-sayyidul-istighfar',
+    category: 'evening',
+    order: 0,
+    ...sayyidulIstighfar,
+    context: 'Once after Asr, in the evening.',
+    keyDua: {
+      reminderTitle: 'Have you said Sayyidul Istighfar this evening?',
+      reminderBody: 'The Prophet ﷺ called this the master of seeking forgiveness.',
+    },
+  },
+  {
     id: 'evening-01',
     category: 'evening',
+    themes: ['gratitude'],
     order: 1,
     arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
     transliteration: "Amsaynā wa amsal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa 'alā kulli shay'in qadīr",
@@ -100,6 +160,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'evening-02',
     category: 'evening',
+    themes: ['guidance'],
     order: 2,
     arabic: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ',
     transliteration: 'Allāhumma bika amsaynā, wa bika aṣbaḥnā, wa bika naḥyā, wa bika namūtu wa ilaykal-maṣīr',
@@ -111,6 +172,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'evening-03',
     category: 'evening',
+    themes: ['protection'],
     order: 3,
     arabic: 'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
     transliteration: "A'ūdhu bikalimātillāhit-tāmmāti min sharri mā khalaq",
@@ -122,6 +184,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'evening-04',
     category: 'evening',
+    themes: ['forgiveness'],
     order: 4,
     arabic: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ',
     transliteration: 'Subḥānallāhi wa biḥamdih',
@@ -133,6 +196,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'evening-05',
     category: 'evening',
+    themes: ['protection'],
     order: 5,
     arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
     transliteration: "Bismillāhilladhī lā yaḍurru ma'asmihi shay'un fil-arḍi wa lā fis-samā'i wa huwas-samī'ul-'alīm",
@@ -148,6 +212,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'after_prayer-01',
     category: 'after_prayer',
+    themes: ['forgiveness'],
     order: 1,
     arabic: 'أَسْتَغْفِرُ اللَّهَ',
     transliteration: 'Astaghfirullāh',
@@ -159,6 +224,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'after_prayer-02',
     category: 'after_prayer',
+    themes: ['guidance'],
     order: 2,
     arabic: 'اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ',
     transliteration: "Allāhumma antas-salām, wa minkas-salām, tabārakta yā dhal-jalāli wal-ikrām",
@@ -170,6 +236,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'after_prayer-03',
     category: 'after_prayer',
+    themes: ['gratitude'],
     order: 3,
     arabic: 'سُبْحَانَ اللهِ',
     transliteration: 'Subḥānallāh',
@@ -181,6 +248,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'after_prayer-04',
     category: 'after_prayer',
+    themes: ['gratitude'],
     order: 4,
     arabic: 'الْحَمْدُ لِلَّهِ',
     transliteration: 'Alḥamdulillāh',
@@ -192,6 +260,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'after_prayer-05',
     category: 'after_prayer',
+    themes: ['gratitude'],
     order: 5,
     arabic: 'اللهُ أَكْبَرُ',
     transliteration: 'Allāhu Akbar',
@@ -203,6 +272,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'after_prayer-06',
     category: 'after_prayer',
+    themes: ['guidance'],
     order: 6,
     arabic: 'لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
     transliteration: "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa 'alā kulli shay'in qadīr",
@@ -218,6 +288,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'before_sleep-01',
     category: 'before_sleep',
+    themes: ['guidance'],
     order: 1,
     arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
     transliteration: 'Bismikallāhumma amūtu wa aḥyā',
@@ -229,6 +300,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'before_sleep-02',
     category: 'before_sleep',
+    themes: ['gratitude'],
     order: 2,
     arabic: 'سُبْحَانَ اللهِ',
     transliteration: 'Subḥānallāh',
@@ -240,6 +312,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'before_sleep-03',
     category: 'before_sleep',
+    themes: ['gratitude'],
     order: 3,
     arabic: 'الْحَمْدُ لِلَّهِ',
     transliteration: 'Alḥamdulillāh',
@@ -251,6 +324,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'before_sleep-04',
     category: 'before_sleep',
+    themes: ['gratitude'],
     order: 4,
     arabic: 'اللهُ أَكْبَرُ',
     transliteration: 'Allāhu Akbar',
@@ -262,6 +336,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'before_sleep-05',
     category: 'before_sleep',
+    themes: ['protection'],
     order: 5,
     arabic: 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ',
     transliteration: "Allāhumma qinī 'adhābaka yawma tab'athu 'ibādak",
@@ -277,6 +352,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'anxiety-01',
     category: 'anxiety',
+    themes: ['protection', 'health'],
     order: 1,
     arabic: 'لاَ إِلَهَ إِلاَّ اللهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لاَ إِلَهَ إِلاَّ اللهُ رَبُّ السَّمَوَاتِ وَرَبُّ الأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ',
     transliteration: "Lā ilāha illallāhul-'aẓīmul-ḥalīm. Lā ilāha illallāhu rabbul-'arshil-'aẓīm. Lā ilāha illallāhu rabbus-samāwāti wa rabbul-arḍi wa rabbul-'arshil-karīm",
@@ -288,6 +364,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'anxiety-02',
     category: 'anxiety',
+    themes: ['protection', 'guidance'],
     order: 2,
     arabic: 'اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لاَ إِلَهَ إِلاَّ أَنْتَ',
     transliteration: "Allāhumma raḥmataka arjū, falā takilnī ilā nafsī ṭarfata 'ayn, wa aṣliḥ lī sha'nī kullah, lā ilāha illā ant",
@@ -299,6 +376,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'anxiety-03',
     category: 'anxiety',
+    themes: ['protection', 'forgiveness'],
     order: 3,
     arabic: 'لاَ إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
     transliteration: 'Lā ilāha illā anta subḥānaka innī kuntu minaẓ-ẓālimīn',
@@ -310,6 +388,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'anxiety-04',
     category: 'anxiety',
+    themes: ['protection'],
     order: 4,
     arabic: 'حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ',
     transliteration: "Ḥasbunallāhu wa ni'mal-wakīl",
@@ -321,6 +400,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'anxiety-05',
     category: 'anxiety',
+    themes: ['protection', 'health'],
     order: 5,
     arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِن غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ',
     transliteration: "Allāhumma innī a'ūdhu bika minal-hammi wal-ḥazan, wa a'ūdhu bika minal-'ajzi wal-kasal, wa a'ūdhu bika minal-jubni wal-bukhl, wa a'ūdhu bika min ghalabatid-dayni wa qahrir-rijāl",
@@ -336,6 +416,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'eating-01',
     category: 'eating',
+    themes: ['provision'],
     order: 1,
     arabic: 'بِسْمِ اللهِ',
     transliteration: 'Bismillāh',
@@ -347,6 +428,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'eating-02',
     category: 'eating',
+    themes: ['provision'],
     order: 2,
     arabic: 'اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْرًا مِنْهُ',
     transliteration: "Allāhumma bārik lanā fīhi wa aṭ'imnā khayran minh",
@@ -358,6 +440,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'eating-03',
     category: 'eating',
+    themes: ['provision'],
     order: 3,
     arabic: 'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ',
     transliteration: 'Allāhumma laka ṣumtu wa ʿalā rizqika afṭart',
@@ -369,6 +452,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'eating-04',
     category: 'eating',
+    themes: ['provision', 'gratitude'],
     order: 4,
     arabic: 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ',
     transliteration: "Dhahaba aẓ-ẓama'u wabtallatil-'urūqu wa thabatal-ajru in shā'allāh",
@@ -380,6 +464,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'eating-05',
     category: 'eating',
+    themes: ['gratitude', 'provision'],
     order: 5,
     arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ',
     transliteration: "Alḥamdulillāhilladhī aṭ'amanī hādhā wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah",
@@ -395,6 +480,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'home-01',
     category: 'home',
+    themes: ['protection'],
     order: 1,
     arabic: 'بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللهِ',
     transliteration: 'Bismillāhi tawakkaltu ʿalallāh, wa lā ḥawla wa lā quwwata illā billāh',
@@ -406,6 +492,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'home-02',
     category: 'home',
+    themes: ['protection', 'guidance'],
     order: 2,
     arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ، أَوْ أَزِلَّ أَوْ أُزَلَّ، أَوْ أَظْلِمَ أَوْ أُظْلَمَ، أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَيَّ',
     transliteration: "Allāhumma innī a'ūdhu bika an aḍilla aw uḍall, aw azilla aw uzall, aw aẓlima aw uẓlam, aw ajhala aw yujhala 'alayy",
@@ -417,6 +504,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'home-03',
     category: 'home',
+    themes: ['protection'],
     order: 3,
     arabic: 'بِسْمِ اللهِ وَلَجْنَا، وَبِسْمِ اللهِ خَرَجْنَا، وَعَلَى اللهِ رَبِّنَا تَوَكَّلْنَا',
     transliteration: 'Bismillāhi walajna, wa bismillāhi kharajnā, wa ʿalallāhi rabbinā tawakkalnā',
@@ -428,6 +516,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'home-04',
     category: 'home',
+    themes: ['protection', 'guidance'],
     order: 4,
     arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلَجِ وَخَيْرَ الْمَخْرَجِ، بِسْمِ اللهِ وَلَجْنَا وَبِسْمِ اللهِ خَرَجْنَا وَعَلَى اللهِ رَبِّنَا تَوَكَّلْنَا',
     transliteration: "Allāhumma innī as'aluka khayral-mawlaji wa khayral-makhraji, bismillāhi walajna wa bismillāhi kharajnā wa 'alallāhi rabbinā tawakkalnā",
@@ -443,6 +532,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-01',
     category: 'quran_dua',
+    themes: ['protection', 'provision'],
     order: 1,
     arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
     transliteration: "Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā 'adhābannār",
@@ -454,6 +544,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-02',
     category: 'quran_dua',
+    themes: ['guidance'],
     order: 2,
     arabic: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً إِنَّكَ أَنتَ الْوَهَّابُ',
     transliteration: 'Rabbanā lā tuzigh qulūbanā baʿda idh hadaytanā wa hab lanā min ladunka raḥmah, innaka antal-wahhāb',
@@ -465,6 +556,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-03',
     category: 'quran_dua',
+    themes: ['guidance'],
     order: 3,
     arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي يَفْقَهُوا قَوْلِي',
     transliteration: "Rabbish-raḥ lī ṣadrī, wa yassir lī amrī, waḥlul 'uqdatan min lisānī yafqahū qawlī",
@@ -476,6 +568,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-04',
     category: 'quran_dua',
+    themes: ['provision'],
     order: 4,
     arabic: 'رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ',
     transliteration: "Rabbi innī limā anzalta ilayya min khayrin faqīr",
@@ -487,6 +580,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-05',
     category: 'quran_dua',
+    themes: ['guidance'],
     order: 5,
     arabic: 'رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ',
     transliteration: "Rabbanā taqabbal minnā innaka antas-samī'ul-'alīm",
@@ -498,6 +592,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-06',
     category: 'quran_dua',
+    themes: ['gratitude'],
     order: 6,
     arabic: 'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَدْخِلْنِي بِرَحْمَتِكَ فِي عِبَادِكَ الصَّالِحِينَ',
     transliteration: "Rabbi awziʿnī an ashkura niʿmatakallatī anʿamta ʿalayya wa ʿalā wālidayya wa an aʿmala ṣāliḥan tarḍāhu wa adkhilnī biraḥmatika fī ʿibādikaṣ-ṣāliḥīn",
@@ -509,6 +604,7 @@ export const ADHKAR_DATA: Dhikr[] = [
   {
     id: 'quran_dua-07',
     category: 'quran_dua',
+    themes: ['forgiveness'],
     order: 7,
     arabic: 'رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِّلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوفٌ رَّحِيمٌ',
     transliteration: "Rabbanāghfir lanā wa li-ikhwāninālladhīna sabaqūnā bil-īmāni wa lā tajʿal fī qulūbinā ghillan lilladhīna āmanū rabbanā innaka raʾūfun raḥīm",
@@ -517,112 +613,47 @@ export const ADHKAR_DATA: Dhikr[] = [
     repetitions: 1,
     virtue: 'For forgiveness for yourself, your parents, and all the believers — removing any ill-feeling from the heart',
   },
-
-  // ============================================================
-  // LAYLATUL QADR ADHKAR (أذكار ليلة القدر)
-  // ============================================================
-  {
-    id: 'laylatul_qadr-01',
-    category: 'laylatul_qadr',
-    order: 1,
-    arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
-    transliteration: 'Allāhumma innaka ʿAfuwwun tuḥibbul-ʿafwa faʿfu ʿannī',
-    translation: 'O Allah, You are Pardoning, You love to pardon, so pardon me.',
-    source: { text: 'Jami at-Tirmidhi 3513', grading: 'Hasan Sahih' },
-    repetitions: 100,
-    virtue: 'The dua the Prophet (ﷺ) specifically taught Aisha (RA) to say on Laylatul Qadr',
-  },
-  {
-    id: 'laylatul_qadr-02',
-    category: 'laylatul_qadr',
-    order: 2,
-    arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
-    transliteration: "Astaghfirullāhal-ʿAẓīmalladhī lā ilāha illā Huwal-Ḥayyul-Qayyūmu wa atūbu ilayh",
-    translation: 'I seek forgiveness from Allah, the Magnificent, besides Whom there is no deity, the Ever-Living, the Sustainer of existence, and I repent to Him.',
-    source: { text: 'Abu Dawud 1517', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'Whoever says this, their sins will be forgiven even if they ran from the battlefield',
-  },
-  {
-    id: 'laylatul_qadr-03',
-    category: 'laylatul_qadr',
-    order: 3,
-    arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
-    transliteration: 'Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad',
-    translation: 'O Allah, send blessings upon Muhammad and upon the family of Muhammad.',
-    source: { text: 'Al-Bukhari 3370', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'Whoever sends one salawat upon the Prophet (ﷺ), Allah sends ten blessings upon them',
-  },
-  {
-    id: 'laylatul_qadr-04',
-    category: 'laylatul_qadr',
-    order: 4,
-    arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ',
-    transliteration: 'Subḥānallāhi wa biḥamdihī, Subḥānallāhil-ʿAẓīm',
-    translation: 'Glory and praise be to Allah. Glory be to Allah, the Magnificent.',
-    source: { text: 'Al-Bukhari 6682, Muslim 2694', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'Two words light on the tongue, heavy on the scale, beloved to the Most Merciful',
-  },
-  {
-    id: 'laylatul_qadr-05',
-    category: 'laylatul_qadr',
-    order: 5,
-    arabic: 'سُبْحَانَ اللَّهِ',
-    transliteration: 'Subḥānallāh',
-    translation: 'Glory be to Allah.',
-    source: { text: 'Muslim 2692', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'Fills half the scale of good deeds',
-  },
-  {
-    id: 'laylatul_qadr-06',
-    category: 'laylatul_qadr',
-    order: 6,
-    arabic: 'الْحَمْدُ لِلَّهِ',
-    transliteration: 'Alḥamdulillāh',
-    translation: 'All praise be to Allah.',
-    source: { text: 'Muslim 223', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'Fills the entire scale of good deeds',
-  },
-  {
-    id: 'laylatul_qadr-07',
-    category: 'laylatul_qadr',
-    order: 7,
-    arabic: 'اللَّهُ أَكْبَرُ',
-    transliteration: 'Allāhu Akbar',
-    translation: 'Allah is the Greatest.',
-    source: { text: 'Al-Bukhari 6043', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'Fills what is between the heavens and the earth',
-  },
-  {
-    id: 'laylatul_qadr-08',
-    category: 'laylatul_qadr',
-    order: 8,
-    arabic: 'لَا إِلَهَ إِلَّا اللَّهُ',
-    transliteration: 'Lā ilāha illallāh',
-    translation: 'There is no deity worthy of worship except Allah.',
-    source: { text: 'Jami at-Tirmidhi 3383', grading: 'Sahih' },
-    repetitions: 100,
-    virtue: 'The best dhikr — the best thing the Prophets and I have said',
-  },
 ]
 
 export function getAdhkarByCategory(category: AdhkarCategory): Dhikr[] {
   return ADHKAR_DATA.filter((d) => d.category === category).sort((a, b) => a.order - b.order)
 }
 
-export const CATEGORIES: { id: AdhkarCategory; label: string; labelAr: string; icon: string }[] = [
-  { id: 'morning', label: 'Morning', labelAr: 'أذكار الصباح', icon: '🌅' },
-  { id: 'evening', label: 'Evening', labelAr: 'أذكار المساء', icon: '🌙' },
-  { id: 'after_prayer', label: 'After Prayer', labelAr: 'أذكار بعد الصلاة', icon: '🕌' },
-  { id: 'before_sleep', label: 'Before Sleep', labelAr: 'أذكار النوم', icon: '😴' },
-  { id: 'eating', label: 'Eating & Iftar', labelAr: 'أذكار الطعام والإفطار', icon: '🍽️' },
-  { id: 'home', label: 'Home & Travel', labelAr: 'أذكار البيت والسفر', icon: '🏡' },
-  { id: 'quran_dua', label: "Du'as from the Quran", labelAr: 'أدعية من القرآن الكريم', icon: '📖' },
-  { id: 'anxiety', label: 'Anxiety & Stress', labelAr: 'أذكار القلق والتوتر', icon: '🤲' },
-  { id: 'laylatul_qadr', label: 'Laylatul Qadr', labelAr: 'أذكار ليلة القدر', icon: '✦' },
+/** The first (by `order`) keyDua entry in this category still below its
+ *  repetitions target, or null if none/all done. Mirrored by hand in
+ *  supabase/functions/send-reminder-push/index.ts's findPendingKeyDuaReminder
+ *  — see the shared fixture in src/lib/__tests__/key-dua-fixture.ts. */
+export function findPendingKeyDua(
+  category: AdhkarCategory,
+  counts: Record<string, number>,
+): { reminderTitle: string; reminderBody: string } | null {
+  const pending = getAdhkarByCategory(category).find(
+    (dhikr) => dhikr.keyDua && (counts[dhikr.id] ?? 0) < dhikr.repetitions,
+  )
+  return pending?.keyDua ?? null
+}
+
+// Read-only browse filter across categories — see AdhkarTheme.
+export function getAdhkarByTheme(theme: AdhkarTheme): Dhikr[] {
+  return ADHKAR_DATA.filter((d) => d.themes?.includes(theme))
+}
+
+export const CATEGORIES: { id: AdhkarCategory; label: string; labelAr: string }[] = [
+  { id: 'morning', label: 'Morning', labelAr: 'أذكار الصباح' },
+  { id: 'evening', label: 'Evening', labelAr: 'أذكار المساء' },
+  { id: 'after_prayer', label: 'After Prayer', labelAr: 'أذكار بعد الصلاة' },
+  { id: 'before_sleep', label: 'Before Sleep', labelAr: 'أذكار النوم' },
+  { id: 'eating', label: 'Eating & Iftar', labelAr: 'أذكار الطعام والإفطار' },
+  { id: 'home', label: 'Home & Travel', labelAr: 'أذكار البيت والسفر' },
+  { id: 'quran_dua', label: "Du'as from the Quran", labelAr: 'أدعية من القرآن الكريم' },
+  { id: 'anxiety', label: 'Anxiety & Stress', labelAr: 'أذكار القلق والتوتر' },
+]
+
+export const THEMES: { id: AdhkarTheme; label: string }[] = [
+  { id: 'forgiveness', label: 'Forgiveness' },
+  { id: 'gratitude', label: 'Gratitude' },
+  { id: 'protection', label: 'Protection' },
+  { id: 'provision', label: 'Provision' },
+  { id: 'health', label: 'Health' },
+  { id: 'guidance', label: 'Guidance' },
 ]

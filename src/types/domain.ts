@@ -9,10 +9,20 @@ export type AdhkarCategory =
   | 'eating'
   | 'home'
   | 'quran_dua'
-  | 'laylatul_qadr'
 
 // Per-dhikr counter counts: { "morning-01": 3, "morning-02": 1 }
 export type AdhkarCounts = Record<string, number>
+
+// Content-layer only — a read-only browse/filter dimension over the dhikr
+// library. Never tracked or synced (that stays `category`), so no schema
+// migration risk. See plans/sabeel-four-pillar-redesign.md Phase 4.
+export type AdhkarTheme =
+  | 'forgiveness'
+  | 'gratitude'
+  | 'protection'
+  | 'provision'
+  | 'health'
+  | 'guidance'
 
 export interface CatchUpResult {
   targetJuzToday: number

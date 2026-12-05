@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useQuranReader, type UseQuranReaderOptions } from '@/hooks/useQuranReader'
 import { AyahDetailSheet } from '@/components/AyahDetailSheet'
+import { VerseRow } from '@/components/VerseRow'
 import { db } from '@/lib/db'
 import { unlockAudioContext } from '@/lib/audio-unlock'
 
@@ -293,7 +295,21 @@ function saveFontSize(size: FontSize) {
   localStorage.setItem(FONT_SIZE_STORAGE_KEY, size)
 }
 
+type ReadingMode = 'mushaf' | 'verses'
+
+const READING_MODE_STORAGE_KEY = 'sabeel-quran-reading-mode'
+
+function getSavedReadingMode(): ReadingMode {
+  const saved = localStorage.getItem(READING_MODE_STORAGE_KEY) as ReadingMode | null
+  return saved === 'verses' ? 'verses' : 'mushaf'
+}
+
+function saveReadingMode(mode: ReadingMode) {
+  localStorage.setItem(READING_MODE_STORAGE_KEY, mode)
+}
+
 export function QuranReader(props: QuranReaderProps) {
+  const navigate = useNavigate()
   // Determine mode and extract relevant props
   const isJuzMode = props.mode === 'juz'
   const juzNumber = isJuzMode ? props.juzNumber : 0
@@ -314,6 +330,7 @@ export function QuranReader(props: QuranReaderProps) {
   const [flipDirection, setFlipDirection] = useState<'next' | 'prev' | null>(null)
   const [slideKey, setSlideKey] = useState(0)
   const [fontSize, setFontSize] = useState<FontSize>(getSavedFontSize())
+  const [readingMode, setReadingMode] = useState<ReadingMode>(getSavedReadingMode())
   const { playingSurah, currentAyah, isLoading: audioLoading, playError: audioPlayError, toggle: toggleSurahAudio } = useSurahAudio()
   const startCalledRef = useRef(false)
   const finishCalledRef = useRef(false)
@@ -563,6 +580,56 @@ export function QuranReader(props: QuranReaderProps) {
         <p className="text-xs text-red-500 text-center px-1">{audioPlayError}</p>
       )}
 
+      {/* Reading mode toggle — Reading (mushaf) vs Verse by Verse (translation inline) */}
+      <div className="flex rounded-full bg-muted p-1 mb-3 text-sm font-semibold">
+        {(['mushaf', 'verses'] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => { setReadingMode(m); saveReadingMode(m) }}
+            className={`flex-1 py-1.5 rounded-full transition-colors ${
+              readingMode === m ? 'bg-background-raised text-foreground shadow-sm' : 'text-muted-foreground'
+            }`}
+          >
+            {m === 'mushaf' ? 'Reading' : 'Verse by Verse'}
+          </button>
+        ))}
+      </div>
+
+      {readingMode === 'verses' ? (
+        <div>
+          {surahGroups.map((group) => (
+            <div key={`verses-${group.surah}`}>
+              {group.name && (
+                <div className="text-center py-4">
+                  <p className="text-xl font-bold font-arabic" lang="ar">{group.name.arabic}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5">{group.name.english}</p>
+                </div>
+              )}
+              {group.ayahs.map((ayah) =>
+                ayah.isBismillah ? (
+                  <p key={`bismillah-${ayah.surah}`} className="mushaf-bismillah">{ayah.arabic}</p>
+                ) : (
+                  <VerseRow
+                    key={`${ayah.surah}-${ayah.ayah}`}
+                    ayah={ayah}
+                    ayahNumeral={toArabicNumeral(ayah.ayah)}
+                    onOpenDetail={() => {
+                      setSelectedAyah(ayah)
+                      setSelectedSurahName(group.name?.english)
+                    }}
+                  />
+                ),
+              )}
+            </div>
+          ))}
+          <AyahDetailSheet
+            ayah={selectedAyah}
+            surahName={selectedSurahName}
+            onClose={() => setSelectedAyah(null)}
+          />
+        </div>
+      ) : (
+      <>
       {/* Header with font size controls */}
       <div className="flex items-center justify-between mb-2 px-1">
         <div className="flex items-center gap-2">
@@ -573,8 +640,8 @@ export function QuranReader(props: QuranReaderProps) {
                 key={size}
                 onClick={() => { setFontSize(size); saveFontSize(size) }}
                 className={`px-2 py-1 transition-colors ${
-                  fontSize === size 
-                    ? 'bg-primary text-primary-foreground' 
+                  fontSize === size
+                    ? 'bg-primary text-primary-foreground'
                     : 'bg-background hover:bg-muted'
                 }`}
               >
@@ -636,6 +703,13 @@ export function QuranReader(props: QuranReaderProps) {
                           Play Surah
                         </>
                       )}
+                    </button>
+                    <button
+                      onClick={() => navigate(`/app/quran/tafsir/${group.surah}`)}
+                      aria-label={`Read tafsir for ${group.name.english}`}
+                      className="mt-2 ml-2 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border text-muted-foreground hover:bg-muted transition-colors relative z-10"
+                    >
+                      Read Tafsir
                     </button>
                   </div>
                 )}
@@ -733,6 +807,8 @@ export function QuranReader(props: QuranReaderProps) {
         surahName={selectedSurahName}
         onClose={() => setSelectedAyah(null)}
       />
+      </>
+      )}
     </>
   )
 }

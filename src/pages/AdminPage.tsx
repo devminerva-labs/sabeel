@@ -81,30 +81,30 @@ export function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Dashboard</h1>
+      <h1 className="text-[1.625rem] font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Dashboard</h1>
 
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl border border-border bg-background p-4 text-center space-y-1">
-          <p className="text-2xl font-bold text-foreground">{totalUsers}</p>
-          <p className="text-xs text-muted-foreground">Total Users</p>
+        <div className="rounded-2xl bg-background-raised p-4 text-center space-y-1 shadow-sm">
+          <p className="text-2xl font-extrabold text-foreground tracking-tight">{totalUsers}</p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide">Total Users</p>
         </div>
-        <div className="rounded-xl border border-border bg-background p-4 text-center space-y-1">
-          <p className="text-2xl font-bold text-foreground">{activeToday}</p>
-          <p className="text-xs text-muted-foreground">Active Today</p>
+        <div className="rounded-2xl bg-background-raised p-4 text-center space-y-1 shadow-sm">
+          <p className="text-2xl font-extrabold text-foreground tracking-tight">{activeToday}</p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide">Active Today</p>
         </div>
-        <div className="rounded-xl border border-border bg-background p-4 text-center space-y-1">
-          <p className="text-2xl font-bold text-foreground">{totalJuzCompleted}</p>
-          <p className="text-xs text-muted-foreground">Juz Completed</p>
+        <div className="rounded-2xl bg-background-raised p-4 text-center space-y-1 shadow-sm">
+          <p className="text-2xl font-extrabold tracking-tight" style={{ color: 'var(--color-pillar-quran)' }}>{totalJuzCompleted}</p>
+          <p className="text-[11px] text-muted-foreground uppercase tracking-wide">Juz Completed</p>
         </div>
       </div>
 
       {/* User list */}
       <div className="space-y-2">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">All Users</h2>
-        <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+        <div className="divide-y divide-border rounded-2xl bg-background-raised overflow-hidden shadow-sm">
           {users.map((user) => (
-            <div key={user.user_id} className="px-4 py-3 bg-background">
+            <div key={user.user_id} className="px-4 py-3">
               <div className="flex items-center justify-between">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-foreground truncate">

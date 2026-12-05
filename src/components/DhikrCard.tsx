@@ -16,12 +16,12 @@ export function DhikrCard({ dhikr, count, onIncrement, isAnxiety = false }: Dhik
 
   return (
     <div
-      className={`rounded-xl border transition-colors ${
+      className={`rounded-2xl border shadow-sm transition-colors ${
         isAnxiety
           ? 'border-calm-accent/30 bg-calm-bg'
           : isComplete
             ? 'border-status-completed/30 bg-status-completed/5'
-            : 'border-border bg-background'
+            : 'border-transparent bg-background-raised'
       }`}
     >
       {/* Main content */}
@@ -63,6 +63,9 @@ export function DhikrCard({ dhikr, count, onIncrement, isAnxiety = false }: Dhik
           </div>
           {dhikr.virtue && (
             <p className="text-xs text-muted-foreground italic">{dhikr.virtue}</p>
+          )}
+          {dhikr.context && (
+            <p className="text-xs font-medium text-foreground">{dhikr.context}</p>
           )}
         </div>
       )}

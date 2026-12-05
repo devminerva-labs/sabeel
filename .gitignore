@@ -6,3 +6,6 @@ dist
 .DS_Store
 .playwright-mcp/
 supabase/.temp/
+tsconfig.tsbuildinfo
+.vercel
+.env*

@@ -10,7 +10,7 @@ export function LoginPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold">Sign in to Sabeel</h1>
+          <h1 className="text-[1.75rem] font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Sign in to Sabeel</h1>
           <p className="text-sm text-muted-foreground">
             Required to join or create a Halaqah.
           </p>
@@ -23,7 +23,7 @@ export function LoginPage() {
             const err = await signInWithGoogle()
             if (err) setError(err.message)
           }}
-          className="w-full flex items-center justify-center gap-3 rounded-lg border border-border py-3 text-sm font-medium hover:bg-muted/50 transition-colors"
+          className="w-full flex items-center justify-center gap-3 rounded-full py-4 text-sm font-bold bg-background-raised shadow-sm hover:shadow-md transition-shadow"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>

@@ -114,7 +114,7 @@ function LandingView({
         </button>
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">مُسَابَقَة</p>
-          <h1 className="text-2xl font-bold text-foreground">Create a Quiz</h1>
+          <h1 className="text-2xl font-semibold text-foreground tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Create a Quiz</h1>
         </div>
         <form onSubmit={handleCreate} className="space-y-5">
           {/* Nickname */}
@@ -127,23 +127,23 @@ function LandingView({
               placeholder="Enter your name"
               maxLength={30}
               required
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full rounded-xl bg-muted px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
 
           {/* Player count */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">Players</label>
-            <div className="flex gap-2">
+            <div className="flex gap-1 bg-muted rounded-full p-1">
               {([1, 2, 3, 4] as const).map(n => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setMaxPlayers(n)}
-                  className={`flex-1 py-2 rounded-xl border text-sm font-medium transition-colors ${
+                  className={`flex-1 py-2 rounded-full text-sm font-semibold transition-colors ${
                     maxPlayers === n
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border bg-background text-muted-foreground hover:bg-muted/30'
+                      ? 'bg-background-raised text-primary shadow-sm'
+                      : 'text-muted-foreground'
                   }`}
                 >
                   {n === 1 ? 'Solo' : `${n}P`}
@@ -164,10 +164,10 @@ function LandingView({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`text-left rounded-xl border px-4 py-3 transition-colors ${
+                  className={`text-left rounded-2xl px-4 py-3 transition-shadow bg-background-raised ${
                     selectedCategory === cat.id
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border bg-background hover:bg-muted/30'
+                      ? 'shadow-md ring-2 ring-primary'
+                      : 'shadow-sm hover:shadow-md'
                   }`}
                 >
                   <p className="text-sm font-semibold text-foreground">{cat.label}</p>
@@ -182,7 +182,7 @@ function LandingView({
           <button
             type="submit"
             disabled={loading || !nickname.trim()}
-            className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-base disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+            className="w-full py-3.5 rounded-full bg-primary text-primary-foreground font-bold text-base disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity shadow-lg"
           >
             {loading
               ? 'Creating...'
@@ -204,7 +204,7 @@ function LandingView({
         </button>
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">مُسَابَقَة</p>
-          <h1 className="text-2xl font-bold text-foreground">Join a Quiz</h1>
+          <h1 className="text-2xl font-semibold text-foreground tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Join a Quiz</h1>
         </div>
         <form onSubmit={handleJoin} className="space-y-4">
           <div className="space-y-1.5">
@@ -216,7 +216,7 @@ function LandingView({
               placeholder="Enter your name"
               maxLength={30}
               required
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full rounded-xl bg-muted px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
           <div className="space-y-1.5">
@@ -228,7 +228,7 @@ function LandingView({
               placeholder="e.g. AB12CD"
               maxLength={6}
               required
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 uppercase"
+              className="w-full rounded-xl bg-muted px-4 py-2.5 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 uppercase"
             />
           </div>
 
@@ -237,7 +237,7 @@ function LandingView({
           <button
             type="submit"
             disabled={loading || !nickname.trim() || joinCode.length < 6}
-            className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-base disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+            className="w-full py-3.5 rounded-full bg-primary text-primary-foreground font-bold text-base disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity shadow-lg"
           >
             {loading ? 'Joining...' : 'Join Quiz'}
           </button>
@@ -251,7 +251,7 @@ function LandingView({
     <div className="space-y-6">
       <div className="text-center space-y-2">
         <p className="text-muted-foreground">مُسَابَقَة</p>
-        <h1 className="text-2xl font-bold text-foreground">Musabaqah</h1>
+        <h1 className="text-2xl font-semibold text-foreground tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Musabaqah</h1>
         <p className="text-sm text-muted-foreground max-w-xs mx-auto">
           Challenge friends to an Islamic knowledge quiz. Race through 30 questions in 3 minutes.
         </p>
@@ -260,19 +260,19 @@ function LandingView({
       <div className="space-y-3">
         <button
           onClick={() => setMode('create')}
-          className="w-full rounded-xl bg-primary text-primary-foreground py-4 font-semibold text-base hover:opacity-90 transition-opacity"
+          className="w-full rounded-full bg-primary text-primary-foreground py-4 font-bold text-base hover:opacity-90 transition-opacity shadow-lg"
         >
           Create a Quiz
         </button>
         <button
           onClick={() => setMode('join')}
-          className="w-full rounded-xl border border-border bg-background py-4 font-semibold text-base hover:bg-muted/30 transition-colors text-foreground"
+          className="w-full rounded-full bg-background-raised py-4 font-bold text-base hover:shadow-md transition-shadow text-foreground shadow-sm"
         >
           Join with Code
         </button>
       </div>
 
-      <div className="rounded-xl bg-muted/30 border border-border p-4 space-y-2">
+      <div className="rounded-2xl bg-muted/50 p-4 space-y-2">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">How it works</p>
         <ul className="space-y-1.5 text-sm text-muted-foreground">
           <li>• Play solo or create a quiz for up to 4 players</li>

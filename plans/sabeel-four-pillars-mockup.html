@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Four Pillars</title>
+<style>
+  :root {
+    /* Showcase canvas — deliberately single-world (dark manuscript green),
+       matching how the reference moodboards themselves present app UI:
+       phone mockups on a dark green backdrop, not a theme-switching document. */
+    --canvas: #0d1f16;
+    --canvas-raised: #142c20;
+    --canvas-line: rgba(212, 160, 23, 0.14);
+    --ink: #f2f3ec;
+    --ink-dim: #b9c4b6;
+    --ink-faint: #7c8b7c;
+    --gold: #d4a017;
+    --gold-soft: #e8c669;
+    --green-primary: #1a472a;
+    --green-secondary: #2d6a4f;
+
+    /* Sabeel app tokens (light mode) — this is the palette the mockups render,
+       fixed regardless of viewer theme, since it IS the content being shown. */
+    --app-bg: #FAF8F2;
+    --app-bg-raised: #FFFFFF;
+    --app-muted: #F1EFE4;
+    --app-border: #DDD8C8;
+    --app-fg: #16241a;
+    --app-fg-muted: #6f7c6a;
+    --app-primary: #1a472a;
+    --app-secondary: #2d6a4f;
+    --app-gold: #d4a017;
+    --app-status-done: #22c55e;
+    --pillar-quran: #2d6a4f;
+    --pillar-salah: #6b8f5a;
+    --pillar-zakat: #d4a017;
+    --pillar-zikr: #1f5f5b;
+  }
+
+  * { box-sizing: border-box; }
+
+  @font-face {
+    font-family: 'Amiri Quran';
+    src: local('Amiri Quran'), local('Scheherazade New'), local('Traditional Arabic');
+  }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background-image:
+      linear-gradient(var(--canvas-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--canvas-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-attachment: fixed;
+  }
+
+  .wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 56px 24px 96px;
+  }
+
+  /* ---------- Header ---------- */
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  h1.title {
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1.05;
+    margin: 0 0 18px;
+    text-wrap: balance;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .bismillah {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+    font-size: 2.1rem;
+    color: var(--gold-soft);
+    display: block;
+    margin: 6px 0 22px;
+    direction: rtl;
+  }
+  .lede {
+    max-width: 62ch;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--ink-dim);
+    margin: 0;
+  }
+
+  header.hero { margin-bottom: 72px; }
+
+  /* ---------- Section shell ---------- */
+  section.block { margin-bottom: 72px; }
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--canvas-line);
+    padding-bottom: 14px;
+  }
+  .block-head h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .block-head .note { font-size: 0.85rem; color: var(--ink-faint); }
+
+  /* ---------- Palette ---------- */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+  }
+  .swatch {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--canvas-line);
+    background: var(--canvas-raised);
+  }
+  .swatch .chip { height: 64px; }
+  .swatch .label {
+    padding: 10px 12px 12px;
+    font-size: 0.78rem;
+  }
+  .swatch .name { font-weight: 600; color: var(--ink); display: block; }
+  .swatch .hex {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+  }
+
+  /* ---------- Type specimen ---------- */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 720px) { .type-grid { grid-template-columns: 1fr; } }
+  .type-card {
+    background: var(--canvas-raised);
+    border: 1px solid var(--canvas-line);
+    border-radius: 14px;
+    padding: 28px 26px;
+  }
+  .type-card .role {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .type-card .sample-ar {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+    font-size: 2.4rem;
+    line-height: 1.4;
+    direction: rtl;
+    margin-bottom: 8px;
+  }
+  .type-card .sample-en {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .type-card .gloss { color: var(--ink-dim); font-size: 0.9rem; }
+  .type-card .util {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 14px;
+  }
+
+  /* ---------- Phone gallery ---------- */
+  .phone-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 1400px) { .phone-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .phone-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .phone-grid { grid-template-columns: 1fr; } }
+
+  .phone-col { display: flex; flex-direction: column; align-items: center; }
+  .phone-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .phone-tag .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .phone {
+    width: 100%;
+    max-width: 272px;
+    aspect-ratio: 272 / 560;
+    background: #0a0a0a;
+    border-radius: 38px;
+    padding: 10px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .screen {
+    background: var(--app-bg);
+    color: var(--app-fg);
+    width: 100%;
+    height: 100%;
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .notch {
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 84px; height: 20px;
+    background: #0a0a0a;
+    border-radius: 12px;
+    z-index: 5;
+  }
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--app-fg);
+    flex-shrink: 0;
+  }
+  .statusbar .icons { display: flex; gap: 4px; align-items: center; }
+
+  .screen-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  .bottomnav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 6px calc(8px + 10px);
+    background: var(--app-bg-raised);
+    border-top: 1px solid var(--app-border);
+    flex-shrink: 0;
+  }
+  .navitem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.55rem;
+    font-weight: 600;
+    color: var(--app-fg-muted);
+  }
+  .navitem svg { width: 18px; height: 18px; }
+  .navitem.active { color: var(--nav-active, var(--app-primary)); }
+
+  /* screen-local component styles */
+  .eyebrow-app {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--app-fg-muted);
+    font-weight: 700;
+    margin: 2px 0 2px;
+  }
+  .greeting { font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+
+  .field-card {
+    background: linear-gradient(160deg, var(--app-primary), var(--app-secondary));
+    color: #f0fdf4;
+    border-radius: 18px;
+    padding: 16px 16px 14px;
+  }
+  .field-card .fc-label {
+    font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+    opacity: 0.75; font-weight: 700; margin-bottom: 4px;
+  }
+  .field-card .fc-time {
+    font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em; margin-bottom: 10px;
+  }
+  .prayer-strip { display: flex; justify-content: space-between; gap: 4px; }
+  .prayer-strip .p {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 0.58rem; opacity: 0.92; flex: 1;
+  }
+  .prayer-strip .p svg { width: 14px; height: 14px; }
+  .prayer-strip .p.now { opacity: 1; font-weight: 700; }
+  .prayer-strip .p .t { font-variant-numeric: tabular-nums; }
+
+  .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile {
+    background: var(--app-bg-raised);
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+  }
+  .tile .icon-wrap {
+    width: 28px; height: 28px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .tile .icon-wrap svg { width: 15px; height: 15px; color: #fff; }
+  .tile .t-name { font-size: 0.72rem; font-weight: 700; margin-bottom: 2px; }
+  .tile .t-stat { font-size: 0.6rem; color: var(--app-fg-muted); line-height: 1.3; }
+
+  .raised-card {
+    background: var(--app-bg-raised);
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    padding: 12px 13px;
+  }
+  .raised-card .rc-eyebrow {
+    font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--app-fg-muted); font-weight: 700; margin-bottom: 4px;
+  }
+  .raised-card .rc-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 2px; }
+  .raised-card .rc-sub { font-size: 0.64rem; color: var(--app-fg-muted); }
+
+  /* Quran reader */
+  .reader-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2px 2px 6px; border-bottom: 1px solid var(--app-border);
+  }
+  .reader-head .rh-name { font-size: 0.88rem; font-weight: 700; }
+  .reader-head .rh-sub { font-size: 0.58rem; color: var(--app-fg-muted); }
+  .ayah-block { padding: 8px 2px; border-bottom: 1px dashed var(--app-border); }
+  .ayah-block .ar {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+    font-size: 1.5rem; line-height: 2; direction: rtl; text-align: right;
+    margin-bottom: 6px; color: var(--app-fg);
+  }
+  .ayah-block .translit { font-size: 0.66rem; font-style: italic; color: var(--app-fg-muted); margin-bottom: 3px; }
+  .ayah-block .translation { font-size: 0.72rem; color: var(--app-fg); line-height: 1.45; }
+  .ayah-num {
+    display: inline-flex; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--app-muted); color: var(--app-fg-muted);
+    font-size: 0.5rem; align-items: center; justify-content: center;
+    margin-right: 5px; font-weight: 700;
+  }
+
+  .tafsir-sheet {
+    margin-top: auto;
+    background: var(--app-bg-raised);
+    border-top-left-radius: 20px; border-top-right-radius: 20px;
+    border: 1px solid var(--app-border); border-bottom: none;
+    padding: 10px 14px 12px;
+    box-shadow: 0 -8px 20px rgba(0,0,0,0.06);
+  }
+  .tafsir-sheet .handle {
+    width: 34px; height: 4px; border-radius: 2px; background: var(--app-border);
+    margin: 0 auto 10px;
+  }
+  .tafsir-sheet .ts-label {
+    font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--app-gold); font-weight: 700; margin-bottom: 5px;
+  }
+  .tafsir-sheet .ts-body { font-size: 0.68rem; line-height: 1.5; color: var(--app-fg); }
+
+  .reciter-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--app-muted);
+    border-radius: 12px; padding: 7px 10px; margin-top: 6px;
+  }
+  .reciter-bar .play-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--app-primary); color: #fff;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .reciter-bar .play-btn svg { width: 11px; height: 11px; }
+  .reciter-bar .rb-text { flex: 1; min-width: 0; }
+  .reciter-bar .rb-name { font-size: 0.62rem; font-weight: 700; }
+  .reciter-bar .rb-track { height: 3px; background: var(--app-border); border-radius: 2px; margin-top: 4px; position: relative; }
+  .reciter-bar .rb-track .fill { position: absolute; inset: 0; width: 38%; background: var(--app-primary); border-radius: 2px; }
+
+  /* Salah */
+  .prayer-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--app-bg-raised); border: 1px solid var(--app-border);
+    border-radius: 12px; padding: 9px 11px;
+  }
+  .prayer-row.highlight { border-color: var(--app-primary); background: #f0fdf4; }
+  .prayer-row .pr-icon {
+    width: 28px; height: 28px; border-radius: 9px; background: var(--app-muted);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .prayer-row.highlight .pr-icon { background: var(--app-primary); }
+  .prayer-row .pr-icon svg { width: 14px; height: 14px; color: var(--app-primary); }
+  .prayer-row.highlight .pr-icon svg { color: #fff; }
+  .prayer-row .pr-name { font-size: 0.76rem; font-weight: 700; flex: 1; }
+  .prayer-row .pr-time { font-size: 0.64rem; color: var(--app-fg-muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+  .pill {
+    font-size: 0.56rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.done { background: #dcfce7; color: #15803d; }
+  .pill.ontime { background: #fef9c3; color: #a16207; }
+  .pill.upcoming { background: var(--app-muted); color: var(--app-fg-muted); }
+
+  .streak-row { display: flex; gap: 8px; }
+  .stat-card {
+    flex: 1; background: var(--app-bg-raised); border: 1px solid var(--app-border);
+    border-radius: 12px; padding: 10px; text-align: center;
+  }
+  .stat-card .num { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--app-primary); }
+  .stat-card .lbl { font-size: 0.56rem; color: var(--app-fg-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+
+  .khushu-card { background: var(--app-bg-raised); border: 1px solid var(--app-border); border-radius: 12px; padding: 10px 12px; }
+  .khushu-card .kq { font-size: 0.7rem; font-weight: 700; margin-bottom: 8px; }
+  .dots { display: flex; gap: 6px; }
+  .dots span { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--app-border); display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: var(--app-fg-muted); }
+  .dots span.sel { background: var(--app-primary); border-color: var(--app-primary); color: #fff; }
+
+  /* Zakat */
+  .nisab-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--app-bg-raised); border: 1px solid var(--app-border);
+    border-radius: 12px; padding: 9px 11px;
+  }
+  .nisab-row .nr-label { font-size: 0.7rem; font-weight: 700; }
+  .nisab-row .nr-sub { font-size: 0.56rem; color: var(--app-fg-muted); margin-top: 1px; }
+  .toggle-2 { display: flex; background: var(--app-muted); border-radius: 999px; padding: 2px; flex-shrink: 0; }
+  .toggle-2 span { font-size: 0.58rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; color: var(--app-fg-muted); }
+  .toggle-2 span.sel { background: var(--app-gold); color: #fff; }
+
+  .field-card.gold {
+    background: linear-gradient(160deg, #e0b02a, #b8860f);
+    color: #2e2205;
+  }
+  .field-card.gold .fc-label { opacity: 0.7; }
+  .obligation-num { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .haul-sub { font-size: 0.6rem; opacity: 0.85; margin-top: 4px; }
+
+  .asset-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--app-border); }
+  .asset-row:last-child { border-bottom: none; }
+  .asset-row .a-label { font-size: 0.68rem; color: var(--app-fg-muted); }
+  .asset-row .a-val { font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .progress-bar { height: 7px; background: var(--app-muted); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+  .progress-bar .fill { height: 100%; background: var(--app-gold); border-radius: 999px; }
+  .cadence-chip { font-size: 0.56rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--app-muted); color: var(--app-fg-muted); }
+  .plan-head { display: flex; justify-content: space-between; align-items: center; }
+  .plan-paid { font-size: 0.62rem; color: var(--app-fg-muted); margin-top: 6px; }
+
+  .edu-row { display: flex; align-items: center; justify-content: space-between; }
+  .edu-row .e-text { font-size: 0.68rem; font-weight: 700; }
+  .edu-row svg { width: 14px; height: 14px; color: var(--app-fg-muted); flex-shrink: 0; }
+
+  /* Splash / logo */
+  .screen.splash {
+    background: radial-gradient(circle at 50% 32%, #204a30, #0f2417 75%);
+    justify-content: space-between;
+  }
+  .splash-body {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 16px; padding: 20px; text-align: center;
+  }
+  .emblem-seen {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+    font-size: 6.5rem;
+    line-height: 1;
+    color: #FAF8F2;
+    text-shadow: 0 0 40px rgba(212, 160, 23, 0.35);
+  }
+  .splash-word-en {
+    font-size: 1.05rem; font-weight: 800; letter-spacing: 0.16em;
+    text-transform: uppercase; color: #FAF8F2; margin-top: -6px;
+  }
+  .splash-tagline {
+    font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(250, 248, 242, 0.55); margin-top: 2px;
+  }
+  .splash-loader {
+    width: 56%; height: 4px; border-radius: 2px;
+    background: rgba(250, 248, 242, 0.16);
+    margin: 0 auto 30px; position: relative; overflow: hidden;
+  }
+  .splash-loader .fill { position: absolute; inset: 0; width: 46%; background: var(--gold); border-radius: 2px; }
+
+  /* Zikr */
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .theme-chip {
+    flex-shrink: 0; font-size: 0.62rem; font-weight: 700; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid var(--app-border); color: var(--app-fg-muted);
+    background: var(--app-bg-raised);
+  }
+  .theme-chip.sel { background: var(--pillar-zikr); color: #fff; border-color: var(--pillar-zikr); }
+
+  .tasbih-card {
+    background: var(--app-bg-raised); border: 1px solid var(--app-border);
+    border-radius: 18px; padding: 16px; text-align: center;
+  }
+  .tasbih-card .dhikr-ar {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+    font-size: 1.6rem; direction: rtl; margin-bottom: 3px;
+  }
+  .tasbih-card .dhikr-en { font-size: 0.64rem; color: var(--app-fg-muted); margin-bottom: 14px; }
+  .dial { position: relative; width: 120px; height: 120px; margin: 0 auto 10px; }
+  .dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .dial .track { fill: none; stroke: var(--app-muted); stroke-width: 7; }
+  .dial .prog { fill: none; stroke: var(--pillar-zikr); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 34; }
+  .dial .count {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .dial .count .n { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--app-fg); }
+  .dial .count .of { font-size: 0.56rem; color: var(--app-fg-muted); }
+  .tap-hint { font-size: 0.62rem; color: var(--app-fg-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+
+  .dhikr-list-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--app-bg-raised); border: 1px solid var(--app-border);
+    border-radius: 12px; padding: 9px 11px;
+  }
+  .dhikr-list-row .check {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dhikr-list-row .check.done { background: var(--app-status-done); }
+  .dhikr-list-row .check.pending { border: 1.5px solid var(--app-border); }
+  .dhikr-list-row .check svg { width: 10px; height: 10px; color: #fff; }
+  .dhikr-list-row .dl-name { font-size: 0.72rem; font-weight: 700; flex: 1; }
+  .dhikr-list-row .dl-sub { font-size: 0.6rem; color: var(--app-fg-muted); }
+
+  footer.credits {
+    margin-top: 88px;
+    padding-top: 24px;
+    border-top: 1px solid var(--canvas-line);
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Sabeel — Visual Direction</p>
+    <h1 class="title">The Four Pillars</h1>
+    <span class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+    <p class="lede">
+      A companion redesign for Quran, Salah, Zakat and Zikr, built on the app's
+      existing manuscript green rather than a new palette — refined into a
+      warm paper surface, four tonal pillar tints, and the seasonal
+      Ramadan/Laylatul&nbsp;Qadr theme retired in favor of one identity that
+      holds year-round.
+    </p>
+  </header>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Palette</h2>
+      <span class="note">extends globals.css — no tokens replaced, only refined</span>
+    </div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="chip" style="background:#1a472a"></div><div class="label"><span class="name">Primary</span><span class="hex">#1A472A · kept</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#2d6a4f"></div><div class="label"><span class="name">Secondary</span><span class="hex">#2D6A4F · kept</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#d4a017"></div><div class="label"><span class="name">Gold accent</span><span class="hex">#D4A017 · kept</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#FAF8F2;border-bottom:1px solid #DDD8C8"></div><div class="label"><span class="name">Paper</span><span class="hex">#FAF8F2 · new</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#16241a"></div><div class="label"><span class="name">Ink</span><span class="hex">#16241A · new</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#6b8f5a"></div><div class="label"><span class="name">Pillar · Salah</span><span class="hex">#6B8F5A · new</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#1f5f5b"></div><div class="label"><span class="name">Pillar · Zikr</span><span class="hex">#1F5F5B · new</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#d4a017"></div><div class="label"><span class="name">Pillar · Zakat</span><span class="hex">#D4A017 · = gold</span></div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Typography</h2>
+      <span class="note">Amiri Quran + Inter — both already in the codebase, usage now made explicit</span>
+    </div>
+    <div class="type-grid">
+      <div class="type-card">
+        <p class="role">Display — Arabic script only</p>
+        <div class="sample-ar">سُبْحَانَ اللَّهِ</div>
+        <div class="gloss">SubhanAllah — "Glory be to Allah"</div>
+        <p class="util">Amiri Quran · reserved for verses, dhikr, du'a — never decorative English headings</p>
+      </div>
+      <div class="type-card">
+        <p class="role">Body &amp; UI — everything else</p>
+        <div class="sample-en">Continue Reading</div>
+        <div class="gloss">Juz 15 · Al-Kahf, page 296</div>
+        <p class="util">Inter · headings, labels, numbers, all interface chrome</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Screens</h2>
+      <span class="note">real content, no placeholder text</span>
+    </div>
+
+    <div class="phone-grid">
+
+      <!-- SPLASH / LOGO -->
+      <div class="phone-col">
+        <div class="phone-tag"><span class="dot" style="background:var(--gold)"></span>Splash · logo mark</div>
+        <div class="phone">
+          <div class="screen splash">
+            <div class="notch"></div>
+            <div class="statusbar" style="color:#FAF8F2;"><span>9:41</span><span class="icons">••• 5G 🔋</span></div>
+            <div class="splash-body">
+              <div class="emblem-seen">س</div>
+              <div>
+                <p class="splash-word-en">Sabeel</p>
+                <p class="splash-tagline">Your path to Allah</p>
+              </div>
+            </div>
+            <div class="splash-loader"><div class="fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <div class="phone-col">
+        <div class="phone-tag"><span class="dot" style="background:var(--gold-soft)"></span>Home</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span class="icons">••• 5G 🔋</span></div>
+            <div class="screen-scroll">
+              <p class="eyebrow-app">24 Rabi' al-Thani 1448</p>
+              <p class="greeting">Assalamu Alaikum, Amina</p>
+
+              <div class="field-card">
+                <p class="fc-label">Next — Asr</p>
+                <p class="fc-time">in 1h 42m</p>
+                <div class="prayer-strip">
+                  <div class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="17" r="4"/><path d="M12 3v4M4 17h1M19 17h1M6 10l1 1M17 11l1-1"/></svg><span>Fajr</span><span class="t">5:12</span></div>
+                  <div class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4 12H2M22 12h-2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><span>Dhuhr</span><span class="t">12:34</span></div>
+                  <div class="p now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15a5 5 0 0 1 9.6-2M17 15a3 3 0 1 0-2.8-4"/><circle cx="12" cy="6" r="2"/></svg><span>Asr</span><span class="t">15:47</span></div>
+                  <div class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v4M8 8l1.5 1.5M16 8l-1.5 1.5"/></svg><span>Maghrib</span><span class="t">18:20</span></div>
+                  <div class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Isha</span><span class="t">19:45</span></div>
+                </div>
+              </div>
+
+              <div class="tile-grid">
+                <div class="tile">
+                  <div class="icon-wrap" style="background:var(--pillar-quran)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M4 5.5v16"/></svg></div>
+                  <div class="t-name">Quran</div>
+                  <div class="t-stat">Juz 15 · Al-Kahf</div>
+                </div>
+                <div class="tile">
+                  <div class="icon-wrap" style="background:var(--pillar-salah)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M8 21l4-3 4 3M6 12h12M7 8l5 4 5-4"/></svg></div>
+                  <div class="t-name">Salah</div>
+                  <div class="t-stat">3/5 today</div>
+                </div>
+                <div class="tile">
+                  <div class="icon-wrap" style="background:var(--pillar-zakat)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.2 1-2 2.5-2s2.5.9 2.5 2-1 1.6-2.5 2-2.5.8-2.5 2 1 2 2.5 2 2.5-.8 2.5-2"/></svg></div>
+                  <div class="t-name">Zakat</div>
+                  <div class="t-stat">Haul in 42d</div>
+                </div>
+                <div class="tile">
+                  <div class="icon-wrap" style="background:var(--pillar-zikr)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4.5" r="1.6"/><circle cx="18" cy="9" r="1.6"/><circle cx="18" cy="16" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="6" cy="16" r="1.6"/><circle cx="6" cy="9" r="1.6"/></svg></div>
+                  <div class="t-name">Zikr</div>
+                  <div class="t-stat">Morning done</div>
+                </div>
+              </div>
+
+              <div class="raised-card">
+                <p class="rc-eyebrow">Continue reading</p>
+                <p class="rc-title">Surah Al-Kahf, ayah 8</p>
+                <p class="rc-sub">Juz 15 · page 296</p>
+              </div>
+            </div>
+            <div class="bottomnav" style="--nav-active:var(--pillar-quran)">
+              <div class="navitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5"/></svg>Quran</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M8 21l4-3 4 3M6 12h12"/></svg>Salah</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/></svg>Zakat</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="6" cy="9" r="2"/></svg>Zikr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QURAN -->
+      <div class="phone-col">
+        <div class="phone-tag"><span class="dot" style="background:var(--green-secondary)"></span>Quran · reader &amp; tafsir</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span class="icons">••• 5G 🔋</span></div>
+            <div class="screen-scroll" style="gap:0;padding-top:0;">
+              <div class="reader-head">
+                <div><p class="rh-name">Al-'Asr</p><p class="rh-sub">3 ayat · Meccan</p></div>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              </div>
+              <div class="ayah-block">
+                <p class="ar"><span class="ayah-num">1</span>وَالْعَصْرِ</p>
+                <p class="translit">Wal 'asr</p>
+                <p class="translation">By time,</p>
+              </div>
+              <div class="ayah-block">
+                <p class="ar"><span class="ayah-num">2</span>إِنَّ الْإِنسَانَ لَفِي خُسْرٍ</p>
+                <p class="translit">Innal insana lafi khusr</p>
+                <p class="translation">indeed, mankind is in loss —</p>
+              </div>
+              <div class="tafsir-sheet">
+                <div class="handle"></div>
+                <p class="ts-label">Tafsir · ayah 2</p>
+                <p class="ts-body">Allah swears by time itself — the passing of day and night — to stress that every person is at a loss, except those who hold to four things named in the next ayah: faith, righteous work, and counselling each other to truth and to patience.</p>
+                <div class="reciter-bar">
+                  <div class="play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+                  <div class="rb-text">
+                    <p class="rb-name">Saud Al-Shuraim</p>
+                    <div class="rb-track"><div class="fill"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bottomnav" style="--nav-active:var(--pillar-quran)">
+              <div class="navitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5"/></svg>Quran</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M8 21l4-3 4 3M6 12h12"/></svg>Salah</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/></svg>Zakat</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="6" cy="9" r="2"/></svg>Zikr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SALAH -->
+      <div class="phone-col">
+        <div class="phone-tag"><span class="dot" style="background:var(--pillar-salah)"></span>Salah</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span class="icons">••• 5G 🔋</span></div>
+            <div class="screen-scroll">
+              <p class="eyebrow-app">Today</p>
+              <p class="greeting" style="margin-bottom:2px;">Salah</p>
+
+              <div class="streak-row">
+                <div class="stat-card"><div class="num">14</div><div class="lbl">Day streak</div></div>
+                <div class="stat-card"><div class="num">86%</div><div class="lbl">On time / wk</div></div>
+              </div>
+
+              <div class="prayer-row">
+                <div class="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="17" r="4"/><path d="M12 3v4M4 17h1M19 17h1"/></svg></div>
+                <div class="pr-name">Fajr</div><span class="pr-time">5:12</span><span class="pill done">Prayed</span>
+              </div>
+              <div class="prayer-row">
+                <div class="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4 12H2M22 12h-2"/></svg></div>
+                <div class="pr-name">Dhuhr</div><span class="pr-time">12:34</span><span class="pill done">Prayed</span>
+              </div>
+              <div class="prayer-row highlight">
+                <div class="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15a5 5 0 0 1 9.6-2M17 15a3 3 0 1 0-2.8-4"/><circle cx="12" cy="6" r="2"/></svg></div>
+                <div class="pr-name">Asr</div><span class="pr-time">15:47</span><span class="pill ontime">Soon</span>
+              </div>
+              <div class="prayer-row">
+                <div class="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v4"/></svg></div>
+                <div class="pr-name">Maghrib</div><span class="pr-time">18:20</span><span class="pill upcoming">—</span>
+              </div>
+              <div class="prayer-row">
+                <div class="pr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div>
+                <div class="pr-name">Isha</div><span class="pr-time">19:45</span><span class="pill upcoming">—</span>
+              </div>
+
+              <div class="khushu-card">
+                <p class="kq">How was your focus in Dhuhr?</p>
+                <div class="dots"><span>1</span><span>2</span><span class="sel">3</span><span>4</span><span>5</span></div>
+              </div>
+            </div>
+            <div class="bottomnav" style="--nav-active:var(--pillar-salah)">
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5"/></svg>Quran</div>
+              <div class="navitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M8 21l4-3 4 3M6 12h12"/></svg>Salah</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/></svg>Zakat</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="6" cy="9" r="2"/></svg>Zikr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZAKAT -->
+      <div class="phone-col">
+        <div class="phone-tag"><span class="dot" style="background:var(--pillar-zakat)"></span>Zakat</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span class="icons">••• 5G 🔋</span></div>
+            <div class="screen-scroll">
+              <p class="eyebrow-app">This year's obligation</p>
+              <p class="greeting" style="margin-bottom:2px;">Zakat</p>
+
+              <div class="nisab-row">
+                <div><p class="nr-label">Nisab standard</p><p class="nr-sub">Silver — 612.36g, lower threshold</p></div>
+                <div class="toggle-2"><span class="sel">Silver</span><span>Gold</span></div>
+              </div>
+
+              <div class="field-card gold">
+                <p class="fc-label">Estimated obligation</p>
+                <p class="obligation-num">$1,247.50</p>
+                <p class="haul-sub">Haul anchors 3 Rajab 1448 · 42 days left</p>
+              </div>
+
+              <div class="raised-card">
+                <p class="rc-eyebrow">Assets entered</p>
+                <div class="asset-row"><span class="a-label">Cash &amp; savings</span><span class="a-val">$28,000</span></div>
+                <div class="asset-row"><span class="a-label">Gold &amp; silver</span><span class="a-val">$1,900</span></div>
+                <div class="asset-row"><span class="a-label">Business inventory</span><span class="a-val">$4,600</span></div>
+              </div>
+
+              <div class="raised-card">
+                <div class="plan-head">
+                  <p class="rc-eyebrow" style="margin:0;">Payment plan</p>
+                  <span class="cadence-chip">Monthly</span>
+                </div>
+                <p class="rc-title" style="margin-top:4px;">$103.96 / month</p>
+                <div class="progress-bar"><div class="fill" style="width:34%"></div></div>
+                <p class="plan-paid">Paid $420.00 of $1,247.50</p>
+              </div>
+
+              <div class="raised-card edu-row">
+                <span class="e-text">Zakat vs Sadaqah — what's the difference?</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </div>
+            </div>
+            <div class="bottomnav" style="--nav-active:var(--pillar-zakat)">
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5"/></svg>Quran</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M8 21l4-3 4 3M6 12h12"/></svg>Salah</div>
+              <div class="navitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.2 1-2 2.5-2s2.5.9 2.5 2-1 1.6-2.5 2-2.5.8-2.5 2 1 2 2.5 2 2.5-.8 2.5-2"/></svg>Zakat</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="6" cy="9" r="2"/></svg>Zikr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZIKR -->
+      <div class="phone-col">
+        <div class="phone-tag"><span class="dot" style="background:var(--pillar-zikr)"></span>Zikr</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span class="icons">••• 5G 🔋</span></div>
+            <div class="screen-scroll">
+              <p class="eyebrow-app">After Fajr</p>
+              <p class="greeting" style="margin-bottom:2px;">Zikr</p>
+
+              <div class="chip-row">
+                <span class="theme-chip sel">Forgiveness</span>
+                <span class="theme-chip">Gratitude</span>
+                <span class="theme-chip">Protection</span>
+                <span class="theme-chip">Provision</span>
+                <span class="theme-chip">Health</span>
+              </div>
+
+              <div class="tasbih-card">
+                <p class="dhikr-ar">سُبْحَانَ اللَّهِ</p>
+                <p class="dhikr-en">SubhanAllah — Glory be to Allah</p>
+                <div class="dial">
+                  <svg viewBox="0 0 40 40">
+                    <circle class="track" cx="20" cy="20" r="16" pathLength="100"/>
+                    <circle class="prog" cx="20" cy="20" r="16" pathLength="100"/>
+                  </svg>
+                  <div class="count"><span class="n">66</span><span class="of">of 100</span></div>
+                </div>
+                <p class="tap-hint">Tap anywhere to count</p>
+              </div>
+
+              <div class="dhikr-list-row">
+                <div class="check done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>
+                <div><div class="dl-name">Morning adhkar</div><div class="dl-sub">Completed 5:40 AM</div></div>
+              </div>
+              <div class="dhikr-list-row">
+                <div class="check pending"></div>
+                <div><div class="dl-name">After-prayer dhikr</div><div class="dl-sub">3 of 5 prayers today</div></div>
+              </div>
+              <div class="dhikr-list-row">
+                <div class="check pending"></div>
+                <div><div class="dl-name">Evening adhkar</div><div class="dl-sub">Opens at Asr</div></div>
+              </div>
+            </div>
+            <div class="bottomnav" style="--nav-active:var(--pillar-zikr)">
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5"/></svg>Quran</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6M8 21l4-3 4 3M6 12h12"/></svg>Salah</div>
+              <div class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/></svg>Zakat</div>
+              <div class="navitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="6" cy="9" r="2"/></svg>Zikr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="credits">
+    <span>Sabeel — companion redesign, Quran / Salah / Zakat / Zikr</span>
+    <span>Full spec: plans/sabeel-design-system.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
