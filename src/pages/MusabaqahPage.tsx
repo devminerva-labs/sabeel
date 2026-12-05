@@ -361,6 +361,8 @@ export function MusabaqahPage() {
     return (
       <MusabaqahResults
         scores={scores}
+        category={session?.category}
+        totalQuestions={session?.question_ids.length}
         onDismiss={handleDismissResults}
       />
     )

@@ -61,5 +61,21 @@ export function useVoluntaryPrayers() {
 
   const completedCount = completedSet.size
 
-  return { isCompleted, toggle, completedCount, date }
+  // Rolling 7-day total (today inclusive), for the Sunnah share card — a
+  // separate query since the table has no plain `date` index to range over
+  // efficiently, and a 7-day scan is small enough to just filter in memory.
+  const weekAgo = useMemo(() => {
+    const d = new Date()
+    d.setDate(d.getDate() - 6)
+    return d.toLocaleDateString('sv-SE')
+  }, [date])
+
+  const weekRecords = useLiveQuery(
+    () => db.voluntaryPrayers.filter((r) => r.completed && r.date >= weekAgo).toArray(),
+    [weekAgo],
+    [],
+  )
+  const weeklyCount = weekRecords.length
+
+  return { isCompleted, toggle, completedCount, weeklyCount, date }
 }

@@ -5,7 +5,9 @@ import { usePrayerLog } from '@/hooks/usePrayerLog'
 import { useZakatObligation } from '@/hooks/useZakatObligation'
 import { useAdhkarSession } from '@/hooks/useAdhkarSession'
 import { useLastReadingBookmark } from '@/hooks/useLastReadingBookmark'
+import { useRecitationStreak } from '@/hooks/useRecitationStreak'
 import { useNextPrayer } from '@/hooks/useNextPrayer'
+import { useShareCard } from '@/hooks/useShareCard'
 import { getPrayerTimes, formatPrayerTime } from '@/lib/prayer-times'
 import { formatHijriDate } from '@/lib/hijri-date'
 import { getHaulDueDate, daysUntil } from '@/lib/zakat'
@@ -34,6 +36,8 @@ export function HomePage() {
   const zikrCategory = currentTimeCategory()
   const { completed: zikrDone } = useAdhkarSession(zikrCategory, user?.id)
   const bookmark = useLastReadingBookmark()
+  const { streak: quranStreak } = useRecitationStreak(user?.id)
+  const { share: shareCard, portal: sharePortal } = useShareCard()
 
   const now = new Date()
   const times = getPrayerTimes(now)
@@ -65,6 +69,15 @@ export function HomePage() {
 
   const zikrLabel = CATEGORIES.find((c) => c.id === zikrCategory)?.label ?? 'Zikr'
   const zikrStat = zikrDone ? `${zikrLabel} done` : `${zikrLabel} pending`
+
+  async function handleShareQuran(e: React.MouseEvent) {
+    e.stopPropagation()
+    if (!bookmark) return
+    await shareCard(
+      { kind: 'quran-streak', streakDays: quranStreak, juz: bookmark.juzNumber, juzName: bookmarkJuz?.name },
+      { filename: 'sabeel-quran-progress.png', title: 'My Quran progress', text: 'Tracking my Quran reading on Sabeel' },
+    )
+  }
 
   // Quran gets its own featured card below (merged with what used to be a
   // separate "Continue Reading" card), so the tri-row only carries the
@@ -138,44 +151,55 @@ export function HomePage() {
       </div>
 
       {bookmarkLoaded && (
-        <button
-          onClick={() =>
-            navigate('/app/quran', bookmark ? { state: { resumeJuz: bookmark.juzNumber } } : undefined)
-          }
-          className="w-full text-left rounded-[var(--radius-lg)] bg-background-raised p-[1.375rem] shadow-card"
-        >
-          <div className="flex items-center gap-2">
-            <span
-              className="h-7 w-7 rounded-full flex items-center justify-center shrink-0"
-              style={{ backgroundColor: 'color-mix(in srgb, var(--color-pillar-quran) 14%, var(--color-background-raised))', color: 'var(--color-pillar-quran)' }}
-            >
-              <QuranIcon className="h-[15px] w-[15px]" />
-            </span>
-            <span className="text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
-              Quran — {bookmark ? 'Continue Reading' : 'Start Reading'}
-            </span>
-          </div>
-          <p
-            className="text-[1.75rem] font-semibold mt-3 tracking-tight text-primary"
-            style={{ fontFamily: 'var(--font-display)' }}
+        <div className="relative w-full rounded-[var(--radius-lg)] bg-background-raised shadow-card">
+          <button
+            onClick={() =>
+              navigate('/app/quran', bookmark ? { state: { resumeJuz: bookmark.juzNumber } } : undefined)
+            }
+            className="w-full text-left p-[1.375rem]"
           >
-            {bookmark ? `Juz ${bookmark.juzNumber}` : 'Begin Juz 1'}
-            {bookmarkJuz && (
-              <span className="text-base font-normal text-muted-foreground ml-2" style={{ fontFamily: 'var(--font-sans)' }}>
-                {bookmarkJuz.name}
+            <div className="flex items-center gap-2 pr-8">
+              <span
+                className="h-7 w-7 rounded-full flex items-center justify-center shrink-0"
+                style={{ backgroundColor: 'color-mix(in srgb, var(--color-pillar-quran) 14%, var(--color-background-raised))', color: 'var(--color-pillar-quran)' }}
+              >
+                <QuranIcon className="h-[15px] w-[15px]" />
               </span>
-            )}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {bookmark ? `Page ${bookmark.page + 1} · ${bookmarkJuz?.startSurah ?? ''}` : 'Tap to start your first Juz'}
-          </p>
-          <div className="h-[5px] rounded-full bg-muted mt-4 overflow-hidden">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${quranProgressPct}%` }} />
-          </div>
-          <p className="text-[0.6875rem] text-muted-foreground mt-2">
-            {bookmark?.juzNumber ?? 0} of {JUZ_DATA.length} Juz
-          </p>
-        </button>
+              <span className="text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
+                Quran — {bookmark ? 'Continue Reading' : 'Start Reading'}
+              </span>
+            </div>
+            <p
+              className="text-[1.75rem] font-semibold mt-3 tracking-tight text-primary"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {bookmark ? `Juz ${bookmark.juzNumber}` : 'Begin Juz 1'}
+              {bookmarkJuz && (
+                <span className="text-base font-normal text-muted-foreground ml-2" style={{ fontFamily: 'var(--font-sans)' }}>
+                  {bookmarkJuz.name}
+                </span>
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {bookmark ? `Page ${bookmark.page + 1} · ${bookmarkJuz?.startSurah ?? ''}` : 'Tap to start your first Juz'}
+            </p>
+            <div className="h-[5px] rounded-full bg-muted mt-4 overflow-hidden">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${quranProgressPct}%` }} />
+            </div>
+            <p className="text-[0.6875rem] text-muted-foreground mt-2">
+              {bookmark?.juzNumber ?? 0} of {JUZ_DATA.length} Juz
+            </p>
+          </button>
+          {bookmark && (
+            <button
+              onClick={handleShareQuran}
+              aria-label="Share your Quran progress"
+              className="absolute top-3 right-3 h-8 w-8 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <ShareIcon className="h-[18px] w-[18px]" />
+            </button>
+          )}
+        </div>
       )}
 
       <div className="grid grid-cols-3 gap-2.5">
@@ -198,7 +222,20 @@ export function HomePage() {
       </div>
 
       <MoreSection />
+      {sharePortal}
     </div>
+  )
+}
+
+function ShareIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+    </svg>
   )
 }
 
