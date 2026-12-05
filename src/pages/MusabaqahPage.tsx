@@ -9,7 +9,7 @@ import { MusabaqahResults } from '@/components/musabaqah/MusabaqahResults'
 import { createSession, joinByCode } from '@/lib/api/musabaqah.api'
 import { selectQuizQuestions } from '@/content/quiz'
 import { supabase } from '@/lib/supabase/client'
-import type { QuizCategory, SessionId } from '@/types/musabaqah'
+import type { QuizCategory, SessionId, MaxPlayers } from '@/types/musabaqah'
 
 // ── Not logged in ─────────────────────────────────────────────
 
@@ -51,12 +51,12 @@ function LandingView({
   onSessionCreated,
   onSessionJoined,
 }: {
-  onSessionCreated: (id: SessionId, maxPlayers: 1 | 2 | 3 | 4, nickname: string) => void
+  onSessionCreated: (id: SessionId, maxPlayers: MaxPlayers, nickname: string) => void
   onSessionJoined: (id: SessionId, nickname: string) => void
 }) {
   const [mode, setMode] = useState<'menu' | 'create' | 'join'>('menu')
   const [selectedCategory, setSelectedCategory] = useState<QuizCategory>('general')
-  const [maxPlayers, setMaxPlayers] = useState<1 | 2 | 3 | 4>(2)
+  const [maxPlayers, setMaxPlayers] = useState<MaxPlayers>(2)
   const [nickname, setNickname] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -131,24 +131,32 @@ function LandingView({
             />
           </div>
 
-          {/* Player count */}
+          {/* Player count — a stepper rather than a segmented row of 10
+              buttons, which wouldn't fit a mobile width */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">Players</label>
-            <div className="flex gap-1 bg-muted rounded-full p-1">
-              {([1, 2, 3, 4] as const).map(n => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setMaxPlayers(n)}
-                  className={`flex-1 py-2 rounded-full text-sm font-semibold transition-colors ${
-                    maxPlayers === n
-                      ? 'bg-background-raised text-primary shadow-sm'
-                      : 'text-muted-foreground'
-                  }`}
-                >
-                  {n === 1 ? 'Solo' : `${n}P`}
-                </button>
-              ))}
+            <div className="flex items-center justify-between bg-muted rounded-full p-1.5">
+              <button
+                type="button"
+                onClick={() => setMaxPlayers(prev => Math.max(1, prev - 1) as MaxPlayers)}
+                disabled={maxPlayers <= 1}
+                aria-label="Fewer players"
+                className="h-9 w-9 rounded-full bg-background-raised text-foreground font-bold text-lg flex items-center justify-center shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                −
+              </button>
+              <span className="text-sm font-semibold text-foreground">
+                {maxPlayers === 1 ? 'Solo' : `${maxPlayers} Players`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMaxPlayers(prev => Math.min(10, prev + 1) as MaxPlayers)}
+                disabled={maxPlayers >= 10}
+                aria-label="More players"
+                className="h-9 w-9 rounded-full bg-background-raised text-foreground font-bold text-lg flex items-center justify-center shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                +
+              </button>
             </div>
             {maxPlayers === 1 && (
               <p className="text-xs text-muted-foreground">You'll go straight to the quiz — no invite code needed.</p>

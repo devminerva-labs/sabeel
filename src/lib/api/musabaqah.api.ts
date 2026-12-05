@@ -1,10 +1,10 @@
 // src/lib/api/musabaqah.api.ts
 import { supabase } from '@/lib/supabase/client'
 import { SessionId } from '@/types/musabaqah'
-import type { QuizCategory } from '@/types/musabaqah'
+import type { QuizCategory, MaxPlayers } from '@/types/musabaqah'
 
 // Create a new session (host calls this after picking category + selecting questions)
-export async function createSession(category: QuizCategory, questionIds: string[], nickname: string, maxPlayers: 1 | 2 | 3 | 4 = 2) {
+export async function createSession(category: QuizCategory, questionIds: string[], nickname: string, maxPlayers: MaxPlayers = 2) {
   if (!supabase) return { data: null, error: new Error('No connection') }
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { data: null, error: new Error('Not authenticated') }
