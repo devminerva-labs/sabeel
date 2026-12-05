@@ -2,34 +2,46 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Brand colors — deep Islamic green */
-  --color-primary: #1a472a;
-  --color-primary-foreground: #f0fdf4;
-  --color-secondary: #2d6a4f;
-  --color-secondary-foreground: #f0fdf4;
-  --color-accent: #d4a017;
-  --color-accent-foreground: #1a1a1a;
+  /* Brand colors — deep manuscript green + antique gold. Richer/deeper than
+     the v1 palette, and used sparingly (icon badges, one hero element) —
+     never as a full-bleed card fill. See the Doop canvas's design-system
+     guidelines ("Sabeel Design System v2") for the full rationale. */
+  --color-primary: #123327;
+  --color-primary-foreground: #f3f0e2;
+  --color-secondary: #2a6349;
+  --color-secondary-foreground: #f3f0e2;
+  --color-accent: #b8871f;
+  --color-accent-foreground: #1b1c16;
 
-  /* Semantic — plain white canvas; the mushaf reading page keeps its own
-     warm cream tone (--color-mushaf-bg below), independent of this. */
-  --color-background: #ffffff;
-  --color-background-raised: #ffffff;
-  --color-foreground: #16241a;
-  --color-muted: #f1efe4;
-  --color-muted-foreground: #6f7c6a;
-  --color-border: #ddd8c8;
-  --color-ring: #1a472a;
+  /* Semantic — warm linen canvas (was flat white); the mushaf reading page
+     keeps its own warm cream tone (--color-mushaf-bg below), independent
+     of this. */
+  --color-background: #f5f0e4;
+  --color-background-raised: #fbf8ef;
+  --color-foreground: #1b1c16;
+  --color-muted: #eae2ce;
+  /* Deliberately a warm *neutral* gray, not green-tinted, so color stays
+     scarce and the green/gold accents read as intentional. */
+  --color-muted-foreground: #78725f;
+  /* Hairline dividers only — ordinary cards don't use this; they separate
+     from the canvas by shadow/contrast alone. */
+  --color-border: #e3d9be;
+  --color-ring: #123327;
 
   /* Four-pillar identity tints — icon accents only, never a full theme swap */
-  --color-pillar-quran: #2d6a4f;
-  --color-pillar-salah: #6b8f5a;
-  --color-pillar-zakat: #d4a017;
-  --color-pillar-zikr: #1f5f5b;
+  --color-pillar-quran: #2a6349;
+  --color-pillar-salah: #5c7d4c;
+  --color-pillar-zakat: #b8871f;
+  --color-pillar-zikr: #1c5955;
 
   /* Tracker states */
-  --color-status-not-started: #d1d5db;
-  --color-status-in-progress: #fbbf24;
-  --color-status-completed: #22c55e;
+  --color-status-not-started: #dcd4be;
+  --color-status-in-progress: #c98a2e;
+  --color-status-completed: #4c7a4a;
+
+  /* Laylah-mode atmospheric glow behind the hero card (night-of-power
+     feel) — always a soft radial-gradient stop, never a flat fill. */
+  --color-glow-gold: #b8871f;
 
   /* Anxiety category (calmer palette) */
   --color-calm-bg: #eff6ff;
@@ -45,39 +57,49 @@
      philosophy as --font-sans above (this is a PWA; no Google Fonts fetch). */
   --font-display: 'Fraunces', Georgia, serif;
 
-  /* Spacing */
-  --radius: 0.75rem;
+  /* Spacing — soft squircles, not boxes. radius-lg is for hero/featured
+     cards only (the biggest, softest radius in the system). */
+  --radius: 1.25rem;
+  --radius-lg: 1.75rem;
+
+  /* Ink-tinted (not flat black) shadow for raised/featured cards that don't
+     use a visible border — this is how they separate from the canvas. */
+  --shadow-card: 0 10px 22px -12px rgba(27, 28, 22, 0.18);
 }
 
-/* Dark mode overrides */
+/* Dark mode overrides — "Laylah mode": warm charcoal (not flat gray/black)
+   with a soft gold glow, never a flat recolor. */
 .dark {
-  --color-background: #111111;
-  --color-background-raised: #1a1a1a;
-  --color-foreground: #f0f0f0;
-  --color-muted: #1e1e1e;
-  --color-muted-foreground: #8a8a8a;
-  --color-border: #2a2a2a;
-  --color-primary: #6ee7a0;
+  --color-background: #11140f;
+  --color-background-raised: #181d15;
+  --color-foreground: #efead9;
+  --color-muted: #1c2117;
+  --color-muted-foreground: #938c78;
+  --color-border: #272c21;
+  --color-primary: #7fe0a6;
   --color-primary-foreground: #111111;
   --color-secondary: #4caf7d;
   --color-secondary-foreground: #111111;
-  --color-accent: #e8b94f;
+  --color-accent: #f0c364;
   --color-accent-foreground: #111111;
 
-  --color-pillar-quran: #4caf7d;
+  --color-pillar-quran: #7fe0a6;
   --color-pillar-salah: #7bb06a;
-  --color-pillar-zakat: #e8b94f;
+  --color-pillar-zakat: #f0c364;
   --color-pillar-zikr: #3f8f8a;
 
-  --color-status-not-started: #333333;
+  --color-status-not-started: #2a2f23;
   --color-status-in-progress: #d97706;
-  --color-status-completed: #22c55e;
+  --color-status-completed: #5fa85c;
+
+  --color-glow-gold: #f0c364;
+  --shadow-card: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
 
   --color-calm-bg: #1a1f2e;
   --color-calm-text: #93c5fd;
   --color-calm-accent: #3b82f6;
 
-  --color-ring: #6ee7a0;
+  --color-ring: #7fe0a6;
 }
 
 /* Arabic font faces */

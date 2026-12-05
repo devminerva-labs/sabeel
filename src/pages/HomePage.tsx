@@ -52,8 +52,12 @@ export function HomePage() {
     return () => clearTimeout(timer)
   }, [authLoading])
 
+  // `undefined` means the bookmark query hasn't resolved yet (Dexie's
+  // useLiveQuery always starts at undefined) — don't render the featured
+  // card's content until we actually know, or a returning reader briefly
+  // sees the "no bookmark" copy on every visit.
+  const bookmarkLoaded = bookmark !== undefined
   const bookmarkJuz = bookmark ? JUZ_DATA.find((j) => j.id === bookmark.juzNumber) : null
-  const quranStat = bookmarkJuz ? `Juz ${bookmarkJuz.id} · ${bookmarkJuz.startSurah}` : 'Start reading'
 
   const zakatStat = obligation
     ? `Haul in ${daysUntil(getHaulDueDate(obligation.haulStartDate))}d`
@@ -62,12 +66,19 @@ export function HomePage() {
   const zikrLabel = CATEGORIES.find((c) => c.id === zikrCategory)?.label ?? 'Zikr'
   const zikrStat = zikrDone ? `${zikrLabel} done` : `${zikrLabel} pending`
 
+  // Quran gets its own featured card below (merged with what used to be a
+  // separate "Continue Reading" card), so the tri-row only carries the
+  // other three pillars.
   const tiles = [
-    { label: 'Quran', stat: quranStat, tint: 'var(--color-pillar-quran)', to: '/app/quran', Icon: QuranIcon },
     { label: 'Salah', stat: `${prayedCount}/5 today`, tint: 'var(--color-pillar-salah)', to: '/app/prayer', Icon: SalahIcon },
     { label: 'Zakat', stat: zakatStat, tint: 'var(--color-pillar-zakat)', to: '/app/zakat', Icon: ZakatIcon },
     { label: 'Zikr', stat: zikrStat, tint: 'var(--color-pillar-zikr)', to: '/app/adhkar', Icon: ZikrIcon },
   ]
+
+  // Driven by bookmark.juzNumber directly (not the JUZ_DATA lookup above) so
+  // a corrupted/out-of-range juzNumber can't show "0 of 30" under a headline
+  // that still displays the real number.
+  const quranProgressPct = ((bookmark?.juzNumber ?? 0) / JUZ_DATA.length) * 100
 
   return (
     <div className="space-y-4">
@@ -87,18 +98,18 @@ export function HomePage() {
         </div>
       </div>
 
-      <div
-        className="relative overflow-hidden rounded-[2rem] p-5 text-white shadow-xl"
-        style={{ background: 'linear-gradient(155deg, var(--color-primary), var(--color-secondary))' }}
-      >
+      <div className="relative overflow-hidden rounded-[var(--radius-lg)] p-5 bg-background-raised shadow-card">
         <div
           className="absolute pointer-events-none"
-          style={{ top: '-40%', right: '-20%', width: '70%', height: '140%', background: 'radial-gradient(circle, rgba(255,255,255,.22), transparent 65%)' }}
+          style={{ top: '-35%', right: '-18%', width: '65%', height: '130%', background: 'radial-gradient(circle, color-mix(in srgb, var(--color-glow-gold) 24%, transparent), transparent 65%)' }}
         />
-        <p className="relative text-[11px] font-bold uppercase tracking-wide opacity-80">
+        <p className="relative text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
           Next — {next.name.charAt(0).toUpperCase() + next.name.slice(1)}
         </p>
-        <p className="relative text-[2.125rem] font-semibold mt-1 mb-3 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
+        <p
+          className="relative text-[2.125rem] font-semibold mt-1 mb-3 tracking-tight text-primary"
+          style={{ fontFamily: 'var(--font-display)' }}
+        >
           {(() => {
             const diffMs = next.time.getTime() - now.getTime()
             const mins = Math.max(0, Math.round(diffMs / 60000))
@@ -113,11 +124,11 @@ export function HomePage() {
             const isNext = p === next.name
             return (
               <div key={p} className="flex flex-col items-center gap-1">
-                <Icon className="h-4 w-4 opacity-90" />
-                <span className={`text-xs ${isNext ? 'font-bold' : 'opacity-80'}`}>
+                <Icon className={`h-4 w-4 ${isNext ? 'text-foreground' : 'text-muted-foreground'}`} />
+                <span className={`text-xs ${isNext ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                   {p.charAt(0).toUpperCase() + p.slice(1)}
                 </span>
-                <span className={`text-xs tabular-nums ${isNext ? 'font-bold' : 'opacity-80'}`}>
+                <span className={`text-xs tabular-nums ${isNext ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                   {formatPrayerTime(times[p])}
                 </span>
               </div>
@@ -126,42 +137,65 @@ export function HomePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      {bookmarkLoaded && (
+        <button
+          onClick={() =>
+            navigate('/app/quran', bookmark ? { state: { resumeJuz: bookmark.juzNumber } } : undefined)
+          }
+          className="w-full text-left rounded-[var(--radius-lg)] bg-background-raised p-[1.375rem] shadow-card"
+        >
+          <div className="flex items-center gap-2">
+            <span
+              className="h-7 w-7 rounded-full flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'color-mix(in srgb, var(--color-pillar-quran) 14%, var(--color-background-raised))', color: 'var(--color-pillar-quran)' }}
+            >
+              <QuranIcon className="h-[15px] w-[15px]" />
+            </span>
+            <span className="text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
+              Quran — {bookmark ? 'Continue Reading' : 'Start Reading'}
+            </span>
+          </div>
+          <p
+            className="text-[1.75rem] font-semibold mt-3 tracking-tight text-primary"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {bookmark ? `Juz ${bookmark.juzNumber}` : 'Begin Juz 1'}
+            {bookmarkJuz && (
+              <span className="text-base font-normal text-muted-foreground ml-2" style={{ fontFamily: 'var(--font-sans)' }}>
+                {bookmarkJuz.name}
+              </span>
+            )}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {bookmark ? `Page ${bookmark.page + 1} · ${bookmarkJuz?.startSurah ?? ''}` : 'Tap to start your first Juz'}
+          </p>
+          <div className="h-[5px] rounded-full bg-muted mt-4 overflow-hidden">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${quranProgressPct}%` }} />
+          </div>
+          <p className="text-[0.6875rem] text-muted-foreground mt-2">
+            {bookmark?.juzNumber ?? 0} of {JUZ_DATA.length} Juz
+          </p>
+        </button>
+      )}
+
+      <div className="grid grid-cols-3 gap-2.5">
         {tiles.map(({ label, stat, tint, to, Icon }) => (
           <button
             key={label}
             onClick={() => navigate(to)}
-            className="rounded-[1.5rem] bg-background-raised p-4 text-left shadow-sm hover:shadow-md transition-shadow"
+            className="rounded-[var(--radius)] bg-background-raised p-3.5 text-left shadow-sm hover:shadow-md transition-shadow"
           >
             <div
-              className="h-10 w-10 rounded-full flex items-center justify-center mb-2.5"
-              style={{ backgroundColor: `color-mix(in srgb, ${tint} 16%, var(--color-background-raised))`, color: tint }}
+              className="h-9 w-9 rounded-full flex items-center justify-center mb-2.5"
+              style={{ backgroundColor: `color-mix(in srgb, ${tint} 14%, var(--color-background-raised))`, color: tint }}
             >
-              <Icon className="h-[18px] w-[18px]" />
+              <Icon className="h-4 w-4" />
             </div>
             <p className="text-sm font-bold text-foreground">{label}</p>
             <p className="text-xs text-muted-foreground">{stat}</p>
           </button>
         ))}
       </div>
-
-      {bookmark && (
-        <button
-          onClick={() => navigate('/app/quran', { state: { resumeJuz: bookmark.juzNumber } })}
-          className="w-full rounded-[1.5rem] bg-primary/5 p-5 text-left shadow-sm hover:shadow-md transition-shadow"
-        >
-          <p className="text-xs text-muted-foreground uppercase tracking-wide">Continue Reading</p>
-          <p className="text-base font-semibold text-foreground mt-0.5">
-            Juz {bookmark.juzNumber}
-            {bookmarkJuz && (
-              <span className="text-sm font-normal text-muted-foreground ml-2">{bookmarkJuz.name}</span>
-            )}
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Page {bookmark.page + 1} · {bookmarkJuz?.startSurah}
-          </p>
-        </button>
-      )}
 
       <MoreSection />
     </div>
@@ -171,23 +205,22 @@ export function HomePage() {
 function MoreSection() {
   const navigate = useNavigate()
   const items = [
-    { label: 'Stories', sub: 'Of the Prophets', to: '/app/prophets', Icon: StoriesIcon },
-    { label: 'Halaqah', sub: 'Study circles', to: '/app/halaqah', Icon: HalaqahIcon },
-    { label: 'Musabaqah', sub: 'Quiz · 1-4 players', to: '/app/musabaqah', Icon: MusabaqahIcon },
+    { label: 'Stories of the Prophets', to: '/app/prophets', Icon: StoriesIcon },
+    { label: 'Halaqah', to: '/app/halaqah', Icon: HalaqahIcon },
+    { label: 'Musabaqah', to: '/app/musabaqah', Icon: MusabaqahIcon },
   ]
   return (
     <div className="space-y-2">
       <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">More</p>
-      <div className="grid grid-cols-3 gap-2">
-        {items.map(({ label, sub, to, Icon }) => (
+      <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map(({ label, to, Icon }) => (
           <button
             key={to}
             onClick={() => navigate(to)}
-            className="rounded-2xl bg-background-raised p-3 text-left shadow-sm hover:shadow-md transition-shadow"
+            className="flex items-center gap-2 shrink-0 whitespace-nowrap rounded-full bg-background-raised px-4 py-2.5 text-[13px] font-semibold text-foreground shadow-sm hover:shadow-md transition-shadow"
           >
-            <Icon className="h-5 w-5 text-muted-foreground mb-2" />
-            <p className="text-xs font-bold text-foreground">{label}</p>
-            <p className="text-[10px] text-muted-foreground leading-tight">{sub}</p>
+            <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
+            {label}
           </button>
         ))}
       </div>
