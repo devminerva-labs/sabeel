@@ -5,6 +5,8 @@ export const SessionId = (id: string): SessionId => id as SessionId
 
 export type QuizCategory = 'general' | 'prophets' | 'quran' | 'history' | 'sunnah' | 'names'
 
+export type MaxPlayers = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+
 export interface QuizQuestion {
   id: string
   category: QuizCategory
@@ -21,7 +23,7 @@ export interface QuizSession {
   status: 'lobby' | 'active' | 'finished'
   host_id: string
   question_ids: string[]
-  max_players: 1 | 2 | 3 | 4
+  max_players: MaxPlayers
 }
 
 export interface QuizMember {
