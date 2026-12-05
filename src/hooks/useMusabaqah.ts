@@ -5,7 +5,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/useAuth'
 import { startSession, getResults, deleteSession } from '@/lib/api/musabaqah.api'
-import type { SessionId, QuizMember, PlayerScore, QuizSession } from '@/types/musabaqah'
+import type { SessionId, QuizMember, PlayerScore, QuizSession, MaxPlayers } from '@/types/musabaqah'
 
 export type QuizView = 'landing' | 'lobby' | 'quiz' | 'results'
 
@@ -147,7 +147,7 @@ export function useMusabaqah() {
 
   // Session created — accept nickname to store for lobby presence (bug 009)
   // For solo (max_players=1): skip lobby, start immediately.
-  const handleSessionCreated = useCallback(async (id: SessionId, maxPlayers: 1 | 2 | 3 | 4, nickname: string) => {
+  const handleSessionCreated = useCallback(async (id: SessionId, maxPlayers: MaxPlayers, nickname: string) => {
     nicknameRef.current = nickname
     setSessionId(id)
     if (maxPlayers === 1) {
