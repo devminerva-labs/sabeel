@@ -353,6 +353,7 @@ export function MusabaqahPage() {
     return (
       <MusabaqahResults
         scores={scores}
+        category={session?.category}
         onDismiss={handleDismissResults}
       />
     )

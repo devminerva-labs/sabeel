@@ -5,6 +5,7 @@
 // second tafsir UI. No bookmark-this-ayah or reciter-switcher controls here —
 // Sabeel has no per-ayah bookmark or multi-reciter data to back them.
 import { useState } from 'react'
+import { useShareCard } from '@/hooks/useShareCard'
 
 interface VerseRowAyah {
   surah: number
@@ -51,6 +52,7 @@ function BookIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export function VerseRow({ ayah, ayahNumeral, onOpenDetail }: VerseRowProps) {
   const [copied, setCopied] = useState(false)
+  const { share: shareCard, portal: sharePortal } = useShareCard()
 
   async function handleCopy(e: React.MouseEvent) {
     e.stopPropagation()
@@ -66,16 +68,16 @@ export function VerseRow({ ayah, ayahNumeral, onOpenDetail }: VerseRowProps) {
 
   async function handleShare(e: React.MouseEvent) {
     e.stopPropagation()
-    const text = `${ayah.arabic}\n\n${ayah.translation}\n\n— Quran ${ayah.surah}:${ayah.ayah}`
-    if (navigator.share) {
-      try {
-        await navigator.share({ text })
-      } catch {
-        // User cancelled the share sheet — not an error
-      }
-    } else {
+    if (!navigator.share) {
+      // No Web Share API at all (e.g. desktop Safari) — clipboard is the
+      // better fallback here, not a forced image download.
       await handleCopy(e)
+      return
     }
+    await shareCard(
+      { kind: 'verse', reference: `${ayah.surah}:${ayah.ayah}`, arabic: ayah.arabic, translation: ayah.translation },
+      { filename: 'sabeel-verse.png', title: `Quran ${ayah.surah}:${ayah.ayah}`, text: `${ayah.translation}\n\n— Quran ${ayah.surah}:${ayah.ayah}` },
+    )
   }
 
   return (
@@ -118,6 +120,7 @@ export function VerseRow({ ayah, ayahNumeral, onOpenDetail }: VerseRowProps) {
           Tafsir
         </span>
       </button>
+      {sharePortal}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { useGeolocation } from '@/hooks/useGeolocation'
 import { useAuth } from '@/hooks/useAuth'
 import { useSalahStats } from '@/hooks/useSalahStats'
 import { useNextPrayer } from '@/hooks/useNextPrayer'
+import { useShareCard } from '@/hooks/useShareCard'
 import type { PrayerName } from '@/types'
 import {
   getPrayerTimes,
@@ -39,10 +40,25 @@ const COMMON_CITIES = [
 export function PrayerPage() {
   const { user } = useAuth()
   const { getStatus, togglePrayer, prayedCount, date, records: prayerRecords } = usePrayerLog(user?.id)
-  const { isCompleted, toggle, completedCount } = useVoluntaryPrayers()
+  const { isCompleted, toggle, completedCount, weeklyCount } = useVoluntaryPrayers()
   const { status: geoStatus, error: geoError, requestLocation, clearLocation, hasCoords } = useGeolocation()
   const { streak, onTimeRate, setKhushuRating } = useSalahStats()
   const next = useNextPrayer()
+  const { share: shareCard, portal: sharePortal } = useShareCard()
+
+  async function handleShareSalah() {
+    await shareCard(
+      { kind: 'salah-streak', streakDays: streak },
+      { filename: 'sabeel-salah-streak.png', title: 'My Salah streak', text: `${streak}-day Salah streak on Sabeel` },
+    )
+  }
+
+  async function handleShareSunnah() {
+    await shareCard(
+      { kind: 'voluntary-streak', weeklyCount },
+      { filename: 'sabeel-sunnah-streak.png', title: 'My Sunnah prayers', text: `${weeklyCount} Sunnah prayers this week on Sabeel` },
+    )
+  }
   const [khushuDismissed, setKhushuDismissed] = useState<Set<PrayerName>>(new Set())
 
   const [method, setMethod] = useState<CalculationMethodKey>(getSavedCalculationMethod)
@@ -145,7 +161,16 @@ export function PrayerPage() {
 
       {/* Streak + on-time — grace-based, non-punitive; see plans/sabeel-four-pillar-redesign.md */}
       <div className="flex gap-3">
-        <div className="flex-1 rounded-2xl bg-background-raised p-3.5 text-center shadow-sm">
+        <div className="flex-1 relative rounded-2xl bg-background-raised p-3.5 text-center shadow-sm">
+          {streak > 0 && (
+            <button
+              onClick={handleShareSalah}
+              aria-label="Share your streak"
+              className="absolute top-2 right-2 h-6 w-6 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <ShareIcon className="h-3.5 w-3.5" />
+            </button>
+          )}
           <p className="text-2xl font-extrabold tabular-nums tracking-tight" style={{ color: 'var(--color-pillar-salah)' }}>
             {streak}
           </p>
@@ -208,7 +233,18 @@ export function PrayerPage() {
 
       {/* Sunnah Rawatib */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Sunnah Rawatib</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>Sunnah Rawatib</h2>
+          {weeklyCount > 0 && (
+            <button
+              onClick={handleShareSunnah}
+              aria-label="Share your Sunnah prayers"
+              className="h-8 w-8 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <ShareIcon className="h-[18px] w-[18px]" />
+            </button>
+          )}
+        </div>
         <p className="text-xs text-muted-foreground">12 rakats of regular Sunnah prayers</p>
         <div className="space-y-2">
           {RAWATIB_PRAYERS.map((prayer) => (
@@ -368,6 +404,19 @@ export function PrayerPage() {
           interruption to negotiate around.
         </p>
       </details>
+      {sharePortal}
     </div>
+  )
+}
+
+function ShareIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+    </svg>
   )
 }

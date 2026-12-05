@@ -9,6 +9,9 @@
   --color-secondary-foreground: #f0fdf4;
   --color-accent: #d4a017;
   --color-accent-foreground: #1a1a1a;
+  /* Atmospheric glow for share-card export posters only (see ShareCard.tsx) —
+     always a radial-gradient stop, never a flat fill. */
+  --color-glow-gold: #d4a017;
 
   /* Semantic — plain white canvas; the mushaf reading page keeps its own
      warm cream tone (--color-mushaf-bg below), independent of this. */
@@ -63,6 +66,7 @@
   --color-secondary-foreground: #111111;
   --color-accent: #e8b94f;
   --color-accent-foreground: #111111;
+  --color-glow-gold: #e8b94f;
 
   --color-pillar-quran: #4caf7d;
   --color-pillar-salah: #7bb06a;

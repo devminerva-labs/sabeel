@@ -4,7 +4,9 @@ import { usePrayerLog } from '@/hooks/usePrayerLog'
 import { useZakatObligation } from '@/hooks/useZakatObligation'
 import { useAdhkarSession } from '@/hooks/useAdhkarSession'
 import { useLastReadingBookmark } from '@/hooks/useLastReadingBookmark'
+import { useRecitationStreak } from '@/hooks/useRecitationStreak'
 import { useNextPrayer } from '@/hooks/useNextPrayer'
+import { useShareCard } from '@/hooks/useShareCard'
 import { getPrayerTimes, formatPrayerTime } from '@/lib/prayer-times'
 import { formatHijriDate } from '@/lib/hijri-date'
 import { getHaulDueDate, daysUntil } from '@/lib/zakat'
@@ -32,6 +34,8 @@ export function HomePage() {
   const zikrCategory = currentTimeCategory()
   const { completed: zikrDone } = useAdhkarSession(zikrCategory, user?.id)
   const bookmark = useLastReadingBookmark()
+  const { streak: quranStreak } = useRecitationStreak(user?.id)
+  const { share: shareCard, portal: sharePortal } = useShareCard()
 
   const now = new Date()
   const times = getPrayerTimes(now)
@@ -48,6 +52,15 @@ export function HomePage() {
 
   const zikrLabel = CATEGORIES.find((c) => c.id === zikrCategory)?.label ?? 'Zikr'
   const zikrStat = zikrDone ? `${zikrLabel} done` : `${zikrLabel} pending`
+
+  async function handleShareQuran(e: React.MouseEvent) {
+    e.stopPropagation()
+    if (!bookmark) return
+    await shareCard(
+      { kind: 'quran-streak', streakDays: quranStreak, juz: bookmark.juzNumber, juzName: bookmarkJuz?.name },
+      { filename: 'sabeel-quran-progress.png', title: 'My Quran progress', text: 'Tracking my Quran reading on Sabeel' },
+    )
+  }
 
   const tiles = [
     { label: 'Quran', stat: quranStat, tint: 'var(--color-pillar-quran)', to: '/app/quran', Icon: QuranIcon },
@@ -126,25 +139,47 @@ export function HomePage() {
       </div>
 
       {bookmark && (
-        <button
-          onClick={() => navigate('/app/quran', { state: { resumeJuz: bookmark.juzNumber } })}
-          className="w-full rounded-[1.5rem] bg-primary/5 p-5 text-left shadow-sm hover:shadow-md transition-shadow"
-        >
-          <p className="text-xs text-muted-foreground uppercase tracking-wide">Continue Reading</p>
-          <p className="text-base font-semibold text-foreground mt-0.5">
-            Juz {bookmark.juzNumber}
-            {bookmarkJuz && (
-              <span className="text-sm font-normal text-muted-foreground ml-2">{bookmarkJuz.name}</span>
-            )}
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Page {bookmark.page + 1} · {bookmarkJuz?.startSurah}
-          </p>
-        </button>
+        <div className="w-full rounded-[1.5rem] bg-primary/5 shadow-sm hover:shadow-md transition-shadow flex items-start">
+          <button
+            onClick={() => navigate('/app/quran', { state: { resumeJuz: bookmark.juzNumber } })}
+            className="flex-1 min-w-0 text-left p-5"
+          >
+            <p className="text-xs text-muted-foreground uppercase tracking-wide">Continue Reading</p>
+            <p className="text-base font-semibold text-foreground mt-0.5">
+              Juz {bookmark.juzNumber}
+              {bookmarkJuz && (
+                <span className="text-sm font-normal text-muted-foreground ml-2">{bookmarkJuz.name}</span>
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Page {bookmark.page + 1} · {bookmarkJuz?.startSurah}
+            </p>
+          </button>
+          <button
+            onClick={handleShareQuran}
+            aria-label="Share your Quran progress"
+            className="h-8 w-8 mt-4 mr-4 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
+          >
+            <ShareIcon className="h-[18px] w-[18px]" />
+          </button>
+        </div>
       )}
 
       <MoreSection />
+      {sharePortal}
     </div>
+  )
+}
+
+function ShareIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+    </svg>
   )
 }
 
