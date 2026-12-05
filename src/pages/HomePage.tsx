@@ -52,6 +52,11 @@ export function HomePage() {
     return () => clearTimeout(timer)
   }, [authLoading])
 
+  // `undefined` means the bookmark query hasn't resolved yet (Dexie's
+  // useLiveQuery always starts at undefined) — don't render the featured
+  // card's content until we actually know, or a returning reader briefly
+  // sees the "no bookmark" copy on every visit.
+  const bookmarkLoaded = bookmark !== undefined
   const bookmarkJuz = bookmark ? JUZ_DATA.find((j) => j.id === bookmark.juzNumber) : null
 
   const zakatStat = obligation
@@ -70,7 +75,10 @@ export function HomePage() {
     { label: 'Zikr', stat: zikrStat, tint: 'var(--color-pillar-zikr)', to: '/app/adhkar', Icon: ZikrIcon },
   ]
 
-  const quranProgressPct = ((bookmarkJuz?.id ?? 0) / JUZ_DATA.length) * 100
+  // Driven by bookmark.juzNumber directly (not the JUZ_DATA lookup above) so
+  // a corrupted/out-of-range juzNumber can't show "0 of 30" under a headline
+  // that still displays the real number.
+  const quranProgressPct = ((bookmark?.juzNumber ?? 0) / JUZ_DATA.length) * 100
 
   return (
     <div className="space-y-4">
@@ -90,9 +98,7 @@ export function HomePage() {
         </div>
       </div>
 
-      <div
-        className="relative overflow-hidden rounded-[var(--radius-lg)] p-5 bg-background-raised shadow-[0_10px_22px_-12px_rgba(27,28,22,0.18)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]"
-      >
+      <div className="relative overflow-hidden rounded-[var(--radius-lg)] p-5 bg-background-raised shadow-card">
         <div
           className="absolute pointer-events-none"
           style={{ top: '-35%', right: '-18%', width: '65%', height: '130%', background: 'radial-gradient(circle, color-mix(in srgb, var(--color-glow-gold) 24%, transparent), transparent 65%)' }}
@@ -131,44 +137,46 @@ export function HomePage() {
         </div>
       </div>
 
-      <button
-        onClick={() =>
-          navigate('/app/quran', bookmark ? { state: { resumeJuz: bookmark.juzNumber } } : undefined)
-        }
-        className="w-full text-left rounded-[var(--radius-lg)] bg-background-raised p-[1.375rem] shadow-[0_10px_22px_-12px_rgba(27,28,22,0.18)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]"
-      >
-        <div className="flex items-center gap-2">
-          <span
-            className="h-7 w-7 rounded-full flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'color-mix(in srgb, var(--color-pillar-quran) 14%, var(--color-background-raised))', color: 'var(--color-pillar-quran)' }}
-          >
-            <QuranIcon className="h-[15px] w-[15px]" />
-          </span>
-          <span className="text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
-            Quran — {bookmark ? 'Continue Reading' : 'Start Reading'}
-          </span>
-        </div>
-        <p
-          className="text-[1.75rem] font-semibold mt-3 tracking-tight text-primary"
-          style={{ fontFamily: 'var(--font-display)' }}
+      {bookmarkLoaded && (
+        <button
+          onClick={() =>
+            navigate('/app/quran', bookmark ? { state: { resumeJuz: bookmark.juzNumber } } : undefined)
+          }
+          className="w-full text-left rounded-[var(--radius-lg)] bg-background-raised p-[1.375rem] shadow-card"
         >
-          {bookmark ? `Juz ${bookmark.juzNumber}` : 'Begin Juz 1'}
-          {bookmarkJuz && (
-            <span className="text-base font-normal text-muted-foreground ml-2" style={{ fontFamily: 'var(--font-sans)' }}>
-              {bookmarkJuz.name}
+          <div className="flex items-center gap-2">
+            <span
+              className="h-7 w-7 rounded-full flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'color-mix(in srgb, var(--color-pillar-quran) 14%, var(--color-background-raised))', color: 'var(--color-pillar-quran)' }}
+            >
+              <QuranIcon className="h-[15px] w-[15px]" />
             </span>
-          )}
-        </p>
-        <p className="text-xs text-muted-foreground mt-1">
-          {bookmark ? `Page ${bookmark.page + 1} · ${bookmarkJuz?.startSurah}` : 'Tap to start your first Juz'}
-        </p>
-        <div className="h-[5px] rounded-full bg-muted mt-4 overflow-hidden">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${quranProgressPct}%` }} />
-        </div>
-        <p className="text-[0.6875rem] text-muted-foreground mt-2">
-          {bookmarkJuz?.id ?? 0} of {JUZ_DATA.length} Juz
-        </p>
-      </button>
+            <span className="text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
+              Quran — {bookmark ? 'Continue Reading' : 'Start Reading'}
+            </span>
+          </div>
+          <p
+            className="text-[1.75rem] font-semibold mt-3 tracking-tight text-primary"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {bookmark ? `Juz ${bookmark.juzNumber}` : 'Begin Juz 1'}
+            {bookmarkJuz && (
+              <span className="text-base font-normal text-muted-foreground ml-2" style={{ fontFamily: 'var(--font-sans)' }}>
+                {bookmarkJuz.name}
+              </span>
+            )}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {bookmark ? `Page ${bookmark.page + 1} · ${bookmarkJuz?.startSurah ?? ''}` : 'Tap to start your first Juz'}
+          </p>
+          <div className="h-[5px] rounded-full bg-muted mt-4 overflow-hidden">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${quranProgressPct}%` }} />
+          </div>
+          <p className="text-[0.6875rem] text-muted-foreground mt-2">
+            {bookmark?.juzNumber ?? 0} of {JUZ_DATA.length} Juz
+          </p>
+        </button>
+      )}
 
       <div className="grid grid-cols-3 gap-2.5">
         {tiles.map(({ label, stat, tint, to, Icon }) => (
