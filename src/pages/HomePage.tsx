@@ -28,7 +28,7 @@ function firstNameFromEmail(email?: string | null): string | null {
 
 export function HomePage() {
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const { prayedCount } = usePrayerLog(user?.id)
   const { obligation } = useZakatObligation()
   const zikrCategory = currentTimeCategory()
@@ -43,11 +43,14 @@ export function HomePage() {
 
   // Greets once per visit, then gets out of the way so the dashboard content
   // isn't competing with a line of text that's only useful for a moment.
+  // The countdown only starts once auth has resolved, so a slow session
+  // fetch can't make the greeting disappear before the user's name appears.
   const [greetingVisible, setGreetingVisible] = useState(true)
   useEffect(() => {
+    if (authLoading) return
     const timer = setTimeout(() => setGreetingVisible(false), GREETING_VISIBLE_MS)
     return () => clearTimeout(timer)
-  }, [])
+  }, [authLoading])
 
   const bookmarkJuz = bookmark ? JUZ_DATA.find((j) => j.id === bookmark.juzNumber) : null
   const quranStat = bookmarkJuz ? `Juz ${bookmarkJuz.id} · ${bookmarkJuz.startSurah}` : 'Start reading'
