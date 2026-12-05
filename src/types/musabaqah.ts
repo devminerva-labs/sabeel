@@ -32,7 +32,7 @@ export interface QuizMember {
 export interface PlayerScore {
   userId: string
   nickname: string
-  score: number   // out of 30
+  score: number   // out of the session's question count — not always 30; depends on category bank size
   isMe: boolean
 }
 

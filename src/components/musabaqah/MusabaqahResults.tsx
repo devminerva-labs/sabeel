@@ -14,6 +14,7 @@ const CATEGORY_LABELS: Record<QuizCategory, string> = {
 interface Props {
   scores: PlayerScore[]
   category?: QuizCategory
+  totalQuestions?: number
   onDismiss: () => void
 }
 
@@ -29,7 +30,7 @@ function ShareIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
-export function MusabaqahResults({ scores, category, onDismiss }: Props) {
+export function MusabaqahResults({ scores, category, totalQuestions = 30, onDismiss }: Props) {
   const { share: shareCard, portal: sharePortal } = useShareCard()
   const ranked = [...scores].sort((a, b) => b.score - a.score)
   const topScore = ranked[0]?.score ?? 0
@@ -57,10 +58,10 @@ export function MusabaqahResults({ scores, category, onDismiss }: Props) {
         rank: myRank,
         totalPlayers: scores.length,
         score: myScore.score,
-        total: 30,
+        total: totalQuestions,
         category: category ? CATEGORY_LABELS[category] : 'Musabaqah',
       },
-      { filename: 'sabeel-musabaqah-result.png', title: 'My Musabaqah result', text: `I scored ${myScore.score}/30 in Musabaqah on Sabeel!` },
+      { filename: 'sabeel-musabaqah-result.png', title: 'My Musabaqah result', text: `I scored ${myScore.score}/${totalQuestions} in Musabaqah on Sabeel!` },
     )
   }
 
@@ -117,7 +118,7 @@ export function MusabaqahResults({ scores, category, onDismiss }: Props) {
             </p>
             <p className="text-3xl font-bold text-foreground">
               {s.score}
-              <span className="text-base font-normal text-muted-foreground">/30</span>
+              <span className="text-base font-normal text-muted-foreground">/{totalQuestions}</span>
             </p>
             {!s.isMe && (
               <p className="text-xs text-muted-foreground truncate">{s.nickname}</p>
@@ -129,7 +130,7 @@ export function MusabaqahResults({ scores, category, onDismiss }: Props) {
       {/* Accuracy */}
       {myScore && (
         <p className="text-sm text-muted-foreground">
-          Your accuracy: <span className="font-semibold text-foreground">{Math.round((myScore.score / 30) * 100)}%</span>
+          Your accuracy: <span className="font-semibold text-foreground">{Math.round((myScore.score / totalQuestions) * 100)}%</span>
         </p>
       )}
 

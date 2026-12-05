@@ -10,9 +10,15 @@ interface ShareOptions {
 
 /**
  * Renders a ShareCard offscreen (off-canvas, not display:none — html-to-image
- * needs real layout to capture), waits a frame so fonts/layout settle, then
+ * needs real layout to capture), waits one frame so the commit lands, then
  * captures and shares it. `portal` must be rendered once by the caller;
  * `share` can be called from any button.
+ *
+ * Only one rAF, not more: navigator.share() needs a live user-activation
+ * gesture, which strict browsers (WebKit) can expire quickly, and toBlob()
+ * itself already costs real time on top of this wait — see the fallback
+ * handling in share-image.ts for what happens if that activation is gone
+ * by the time we call it.
  */
 export function useShareCard() {
   const [variant, setVariant] = useState<ShareCardVariant | null>(null)
@@ -22,8 +28,7 @@ export function useShareCard() {
   const share = useCallback(async (v: ShareCardVariant, opts: ShareOptions) => {
     setSharing(true)
     setVariant(v)
-    // Two rAFs: one to commit the new variant, one to let layout/fonts settle.
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     try {
       if (nodeRef.current) {
         await shareNodeAsImage(nodeRef.current, opts)
