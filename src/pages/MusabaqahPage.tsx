@@ -283,7 +283,7 @@ function LandingView({
       <div className="rounded-2xl bg-muted/50 p-4 space-y-2">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">How it works</p>
         <ul className="space-y-1.5 text-sm text-muted-foreground">
-          <li>• Play solo or create a quiz for up to 4 players</li>
+          <li>• Play solo or create a quiz for up to 10 players</li>
           <li>• Share the 6-letter code with your friends</li>
           <li>• All players race through 30 questions independently</li>
           <li>• 3-minute time limit — speed and accuracy matter</li>

@@ -153,7 +153,7 @@ function MoreSection() {
   const items = [
     { label: 'Stories', sub: 'Of the Prophets', to: '/app/prophets', Icon: StoriesIcon },
     { label: 'Halaqah', sub: 'Study circles', to: '/app/halaqah', Icon: HalaqahIcon },
-    { label: 'Musabaqah', sub: 'Quiz · 1-4 players', to: '/app/musabaqah', Icon: MusabaqahIcon },
+    { label: 'Musabaqah', sub: 'Quiz · up to 10 players', to: '/app/musabaqah', Icon: MusabaqahIcon },
   ]
   return (
     <div className="space-y-2">
