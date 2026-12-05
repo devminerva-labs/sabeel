@@ -304,7 +304,7 @@ function QuranGridView({
   view: QuranView
   onViewChange: (v: QuranView) => void
   surahProgress: ReturnType<typeof useSurahProgress>
-  lastBookmark: import('@/lib/db').ReadingBookmarkRecord | undefined
+  lastBookmark: import('@/lib/db').ReadingBookmarkRecord | null | undefined
 }) {
   const { completedCount, totalJuz } = useQuranProgress(ramadanYear)
   const catchUp = dayNumber ? calculateCatchUp(completedCount, dayNumber, totalDays) : null
@@ -471,7 +471,7 @@ function ContinueReadingCard({
   bookmark,
   onResume,
 }: {
-  bookmark: import('@/lib/db').ReadingBookmarkRecord | undefined
+  bookmark: import('@/lib/db').ReadingBookmarkRecord | null | undefined
   onResume: (juz: number) => void
 }) {
   if (!bookmark) return null
