@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { usePrayerLog } from '@/hooks/usePrayerLog'
@@ -16,6 +17,7 @@ import { CATEGORIES } from '@/content/adhkar-data'
 import type { PrayerName } from '@/types'
 
 const FARD_ORDER: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
+const GREETING_VISIBLE_MS = 3000
 
 function firstNameFromEmail(email?: string | null): string | null {
   if (!email) return null
@@ -38,6 +40,14 @@ export function HomePage() {
   const next = useNextPrayer()
 
   const name = firstNameFromEmail(user?.email)
+
+  // Greets once per visit, then gets out of the way so the dashboard content
+  // isn't competing with a line of text that's only useful for a moment.
+  const [greetingVisible, setGreetingVisible] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setGreetingVisible(false), GREETING_VISIBLE_MS)
+    return () => clearTimeout(timer)
+  }, [])
 
   const bookmarkJuz = bookmark ? JUZ_DATA.find((j) => j.id === bookmark.juzNumber) : null
   const quranStat = bookmarkJuz ? `Juz ${bookmarkJuz.id} · ${bookmarkJuz.startSurah}` : 'Start reading'
@@ -62,9 +72,16 @@ export function HomePage() {
         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
           {formatHijriDate(now)}
         </p>
-        <p className="text-[1.75rem] font-semibold text-foreground mt-1 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-          Assalamu Alaikum{name ? `, ${name}` : ''}
-        </p>
+        <div
+          className="grid transition-[grid-template-rows,opacity] duration-500 ease-out motion-reduce:transition-none"
+          style={{ gridTemplateRows: greetingVisible ? '1fr' : '0fr', opacity: greetingVisible ? 1 : 0 }}
+        >
+          <div className="overflow-hidden">
+            <p className="text-[1.75rem] font-semibold text-foreground mt-1 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
+              Assalamu Alaikum{name ? `, ${name}` : ''}
+            </p>
+          </div>
+        </div>
       </div>
 
       <div
