@@ -188,6 +188,33 @@ npm install quran-quiz          # Quran question generator from corpus
 
 ---
 
+## Additional sources (researched 2026-12-05, per Faisal: "there should be other sources")
+
+No ready-made, clearly-licensed English MCQ trivia bank turned up beyond IslamicQuizAPI — most
+other hits are raw-text corpora you'd still need to convert into questions, same as the
+`quran-quiz`/hadith-api approach already planned above. Worth knowing about for Phase 2-4:
+
+- **malekverse/quran-dataset** — https://github.com/malekverse/quran-dataset — Quran as JSON/CSV,
+  all 6,236 ayahs across 114 surahs. An alternative/supplement to the `quran-quiz` npm package +
+  Al Quran Cloud API already planned for Phase 3, if either turns out to be unmaintained.
+- **CheeseWithSauce/HadithsJSONFormat** — free hadith data sourced from sunnah.com, organized
+  bookwise. A second hadith source alongside `fawazahmed0/hadith-api` (Phase 4) — useful if that
+  CDN mirror goes stale, or to cross-check narrations before writing a question.
+- **Sunnah.com's own API** — the official source the above mirrors come from. More authoritative
+  than a third-party mirror, but check current registration/rate-limit terms before depending on
+  it.
+- **Deenify API** — https://github.com/deenify/api — open-source backend aggregating Quran,
+  Hadith, Duas, prayer times and guides behind one interface. Could simplify Phase 3-4 if it
+  covers what's needed, instead of juggling three separate upstream sources.
+- **HAQA & QUQA** (University of Leeds research corpora, repo linked from their paper) — the most
+  rigorous option found: dedicated Hadith and Quran question-answer corpora built by researchers,
+  not scraped. Arabic-only and aimed at NLP research rather than trivia, so using them means
+  translating and reformatting into MCQ form (same "translate, don't invent" discipline as the
+  IslamicQuizAPI approach above) — a heavier lift, but the strongest authority/rigor of anything
+  found for the Sunnah & Hadith and Aqeedah & Fiqh categories specifically.
+
+None of these licenses were verified — confirm before vendoring, same caveat as the sources above.
+
 ## References
 
 - IslamicQuizAPI: https://github.com/rn0x/IslamicQuizAPI
